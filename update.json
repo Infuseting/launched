@@ -1,47 +1,47 @@
 {
-  "version": "26.1.5",
-  "notes": "See the assets to download this version and install.",
-  "pub_date": "2026-11-28T18:47:51.153Z",
+  "version": "26.2.0",
+  "notes": "Launched 26.2.0 harmonise l’interface du launcher pour rendre la gestion de vos serveurs, comptes et mods plus claire.\n\n### Une navigation plus cohérente\n\n- Les paramètres et le hub des serveurs partagent un affichage plein écran avec une navigation de retour uniforme.\n- La barre de compte, le sélecteur de serveur et les actions de lancement gagnent en lisibilité.\n\n### Des outils mieux présentés\n\n- La sélection des mods optionnels bénéficie d’une présentation revue et de contrôles plus cohérents.\n- Les écrans de comptes, de réglage de la RAM et du Skin Studio 3D sont réorganisés pour mieux distinguer les informations et les actions.\n\n### Plus de confort au quotidien\n\n- Boutons, champs, fenêtres de confirmation et indicateurs de focus harmonisés.\n- Messages d’erreur de démarrage désormais présentés en français.\n\n### Installer la mise à jour\n\nUtilisez la mise à jour intégrée au launcher ou téléchargez ci-dessous le paquet adapté à Windows, macOS ou Linux.",
+  "pub_date": "2026-11-29T14:40:34.774Z",
   "platforms": {
     "linux-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdmNSdTFubFplcytyMmRzaUNsUXROM3lxUFBJK3hQcGZOQWxrSmhhZzdVMWpKNWF0bTJrdVcwbDJSRUNkbWo2ZHVrTWJ5RUI3V2xIdXlWdXhMZm0xWFpxL1NGKzU2YXdRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1ODkxNDUyCWZpbGU6TGF1bmNoZWRfMjYuMS41X2FtZDY0LkFwcEltYWdlCXZlcnNpb246MjYuMS41CldYemtDNEJUWG51QjdqN1pYK3RidEdZWXMzeG5UTlJrUVVtM2VWbmplUmQ5bERaZERYNGhrQ082UmVncFVyM1BDWmtoalF6Qi9KSUNyZCtiRm03bkRnPT0K",
-      "url": "https://github.com/Infuseting/launched/releases/download/v26.1.5/Launched_26.1.5_amd64.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdmNSdTFubFplc3dRL3lnRUFwYW5LdXpKZUR6S2xKZUJjamZtcnpKdms4c3ROWFhmODhWU2E0eWRXTzBjbUl5Z1hNUVF1UTBIbHY0YVRHdEdZOVZmYXlsd2gyUllCc3dNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTYyNzQyCWZpbGU6TGF1bmNoZWRfMjYuMi4wX2FtZDY0LkFwcEltYWdlCXZlcnNpb246MjYuMi4wCmdXOWlTN1FIS0loVmdEODFPZ1YzbWNER0czUlozbm5vSVZGY3FjVWo0VWlteGRTaXl5bG1VSHlMeXdHcEpDdDRVQ1gzU201UEd3MGZRMnZZenM4aENRPT0K",
+      "url": "https://github.com/Infuseting/launched/releases/download/v26.2.0/Launched_26.2.0_amd64.AppImage"
     },
     "linux-x86_64-appimage": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdmNSdTFubFplcytyMmRzaUNsUXROM3lxUFBJK3hQcGZOQWxrSmhhZzdVMWpKNWF0bTJrdVcwbDJSRUNkbWo2ZHVrTWJ5RUI3V2xIdXlWdXhMZm0xWFpxL1NGKzU2YXdRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1ODkxNDUyCWZpbGU6TGF1bmNoZWRfMjYuMS41X2FtZDY0LkFwcEltYWdlCXZlcnNpb246MjYuMS41CldYemtDNEJUWG51QjdqN1pYK3RidEdZWXMzeG5UTlJrUVVtM2VWbmplUmQ5bERaZERYNGhrQ082UmVncFVyM1BDWmtoalF6Qi9KSUNyZCtiRm03bkRnPT0K",
-      "url": "https://github.com/Infuseting/launched/releases/download/v26.1.5/Launched_26.1.5_amd64.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdmNSdTFubFplc3dRL3lnRUFwYW5LdXpKZUR6S2xKZUJjamZtcnpKdms4c3ROWFhmODhWU2E0eWRXTzBjbUl5Z1hNUVF1UTBIbHY0YVRHdEdZOVZmYXlsd2gyUllCc3dNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTYyNzQyCWZpbGU6TGF1bmNoZWRfMjYuMi4wX2FtZDY0LkFwcEltYWdlCXZlcnNpb246MjYuMi4wCmdXOWlTN1FIS0loVmdEODFPZ1YzbWNER0czUlozbm5vSVZGY3FjVWo0VWlteGRTaXl5bG1VSHlMeXdHcEpDdDRVQ1gzU201UEd3MGZRMnZZenM4aENRPT0K",
+      "url": "https://github.com/Infuseting/launched/releases/download/v26.2.0/Launched_26.2.0_amd64.AppImage"
     },
     "linux-x86_64-deb": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdmNSdTFubFplczd5bUh0M0FNNTdnZkoveUxsMXd1QjZmWTVIWStrYTJBQXdoTFUxdkdLR1h2NkxpNnN4OTlWaVRwb0hiQlgxQk03KzJmSSsrdUR1b3hOUFBDSDJPbEFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1ODkxNDUyCWZpbGU6TGF1bmNoZWRfMjYuMS41X2FtZDY0LmRlYgl2ZXJzaW9uOjI2LjEuNQp1cmdxNUpvalBEMWRpSCtSZ3RoY3E1dDZucnhhZ0xqR2Zrc1QySDRSSUd2U2tJTndnZEkwOWgwUWRYTHYwVDNqL2xyOHh3YnFubk1LTlNDYjBoREtDQT09Cg==",
-      "url": "https://github.com/Infuseting/launched/releases/download/v26.1.5/Launched_26.1.5_amd64.deb"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdmNSdTFubFplczdyeDhMSVVCSWNkU3M4dHd6VVBMTUk3MjRsWmtOWVVpTnd4ODhLQmwzRVU1dldwUG5VNUZPMVo4QmFzd01GNXJIVG5yRWh6N0xqbm9LVVBCYUJ4ZlFzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTYyNzQyCWZpbGU6TGF1bmNoZWRfMjYuMi4wX2FtZDY0LmRlYgl2ZXJzaW9uOjI2LjIuMApCWkh2d3FqcGVKMkJvclM4NktLaUlRR0lBWlNCSUxLaUZleHd1TFhQdHRGeUZ6TzBhZWI0OFY2eVJZa092Y0FXVE5qUS80eTNvSW44VExpWkEwMEhBUT09Cg==",
+      "url": "https://github.com/Infuseting/launched/releases/download/v26.2.0/Launched_26.2.0_amd64.deb"
     },
     "linux-x86_64-rpm": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdmNSdTFubFplc3p2MHFTYzlHOVQ4OWd2UDdKYVNHNld3UGo1bW9jOUFvN1FENHU0eEphYUxRUFRibU5EQXpock91UFNBZS93Q0c2RHhyYmI5OTdUSGdJOTFPaVI1TXdzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1ODkxNDUyCWZpbGU6TGF1bmNoZWQtMjYuMS41LTEueDg2XzY0LnJwbQl2ZXJzaW9uOjI2LjEuNQpsL2czUkcwWGFBOVExV3Z2NDQ0ZlZpTVJoV3BoZXFFcm1GcUkwMnhWQkhiUEwvbW5qYXNMalduSWNiMmVBejJmbXBJeGk2am1Qaytxckkycjgvam5Ddz09Cg==",
-      "url": "https://github.com/Infuseting/launched/releases/download/v26.1.5/Launched-26.1.5-1.x86_64.rpm"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdmNSdTFubFplc3hKSEhpOHhEci9xZUh0dVU0MmhUUUxzMStodmhEaWhyOWVKMlRZcENraTJzOFBDSENQc0IrM21QMzJibGc2MERoSVJ5MGZFcndJR1FaM1FQZ01aZGdRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTYyNzQyCWZpbGU6TGF1bmNoZWQtMjYuMi4wLTEueDg2XzY0LnJwbQl2ZXJzaW9uOjI2LjIuMAo3Z1NIUDVLMWFWTTNRNWlqeGhyT25DR29zWVpxYkZMRHZEUGY3UE51MDBabVVtTTdDVmtqTXBXUnhqb3N0bUhTeEo1TTZWbDhsQUdlbEJHN1ZnMlVBQT09Cg==",
+      "url": "https://github.com/Infuseting/launched/releases/download/v26.2.0/Launched-26.2.0-1.x86_64.rpm"
     },
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdmNSdTFubFplc3hJdTBPZ3M0OGphVTFGNURUS3RYUm9OK0c2UVI3NlFObkJpYVdsSzU0WVZ2WVlkUEJWaHRXTXRmMXYvZG43c1dZZHU4UDcwRitRUWdMbDQ0a0F1V1FvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1ODkxNTI4CWZpbGU6TGF1bmNoZWRfMjYuMS41X3g2NF9lbi1VUy5tc2kJdmVyc2lvbjoyNi4xLjUKOHlsSkxPUDBzbFpzdm0ya2hYR2tyNkxmdHRpNEQxd2xDVGlnVXZYKzdWUzZVOFhwVVFzZTRURE5YUmhTQmFVTUJKYmptbkFMbk45WFJ2bXA5SWtoQlE9PQo=",
-      "url": "https://github.com/Infuseting/launched/releases/download/v26.1.5/Launched_26.1.5_x64_en-US.msi"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdmNSdTFubFplczJsaHBHalEyMzJJSHQxdWkxZ0xETWZFLzdqU0ZmVk5jalVtd1gvMWI5U0YvaU5lQXNHdjdDenVJSzc5ZlFtbGdlQ2prQ0Iza0RYTHNOdXdqV3Z2V3drPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTYyOTUwCWZpbGU6TGF1bmNoZWRfMjYuMi4wX3g2NF9lbi1VUy5tc2kJdmVyc2lvbjoyNi4yLjAKQWhRUUZvZGxWOENrZy9MMElxRXNGVGdRUHlod3RVRjBVTmM2b3BHVjgvTjhzeStyZlZwU2ZRRk56YVVmZlVBYk5samxmblplR3N4WDZCUEk4M28wQWc9PQo=",
+      "url": "https://github.com/Infuseting/launched/releases/download/v26.2.0/Launched_26.2.0_x64_en-US.msi"
     },
     "windows-x86_64-msi": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdmNSdTFubFplc3hJdTBPZ3M0OGphVTFGNURUS3RYUm9OK0c2UVI3NlFObkJpYVdsSzU0WVZ2WVlkUEJWaHRXTXRmMXYvZG43c1dZZHU4UDcwRitRUWdMbDQ0a0F1V1FvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1ODkxNTI4CWZpbGU6TGF1bmNoZWRfMjYuMS41X3g2NF9lbi1VUy5tc2kJdmVyc2lvbjoyNi4xLjUKOHlsSkxPUDBzbFpzdm0ya2hYR2tyNkxmdHRpNEQxd2xDVGlnVXZYKzdWUzZVOFhwVVFzZTRURE5YUmhTQmFVTUJKYmptbkFMbk45WFJ2bXA5SWtoQlE9PQo=",
-      "url": "https://github.com/Infuseting/launched/releases/download/v26.1.5/Launched_26.1.5_x64_en-US.msi"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdmNSdTFubFplczJsaHBHalEyMzJJSHQxdWkxZ0xETWZFLzdqU0ZmVk5jalVtd1gvMWI5U0YvaU5lQXNHdjdDenVJSzc5ZlFtbGdlQ2prQ0Iza0RYTHNOdXdqV3Z2V3drPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTYyOTUwCWZpbGU6TGF1bmNoZWRfMjYuMi4wX3g2NF9lbi1VUy5tc2kJdmVyc2lvbjoyNi4yLjAKQWhRUUZvZGxWOENrZy9MMElxRXNGVGdRUHlod3RVRjBVTmM2b3BHVjgvTjhzeStyZlZwU2ZRRk56YVVmZlVBYk5samxmblplR3N4WDZCUEk4M28wQWc9PQo=",
+      "url": "https://github.com/Infuseting/launched/releases/download/v26.2.0/Launched_26.2.0_x64_en-US.msi"
     },
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdmNSdTFubFplczM5b2FCcHQ4RHJsVHFWTU9XSDVQUndpTVVvOW5PTTQzd0xydUlENDJRalNuM1F4WU0zaXBKU3g2LzhCOEh6b2I3Sm16c0UyLzI3ZjY2dWtsdHpJZGdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1ODkxNjY0CWZpbGU6TGF1bmNoZWQuYXBwLnRhci5negl2ZXJzaW9uOjI2LjEuNQpLSmtGUS8ySU9LR09FQ1ZKcCtoSUtCRHlNbWNTS3hTWVlKSEkxdksrVlNvTnhCZUQ3VW84SGJyOXU5ZFBXUnB5VTFicTg3UjhwNW9SYUVqVHhEMkVBdz09Cg==",
-      "url": "https://github.com/Infuseting/launched/releases/download/v26.1.5/Launched_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdmNSdTFubFplczl3L0NPKzZYWEQyblMwenFLY1lNTzhJYkJiY1ZhUG5qUUR5UG1qSGhVSkwzUzJoTGkzN2FLbWs2NHFnTzhYY1BFbGlwcW5IdS91eXZaOHVaZ1FPQ1F3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTYzMjI5CWZpbGU6TGF1bmNoZWQuYXBwLnRhci5negl2ZXJzaW9uOjI2LjIuMApJMVEzZkJEeEZmbGVqWEhVTVJnSG0wMmVLWUdGZmZsUDFVcTZqR1NGUjlOZ1VzSExiU1JveEdEQVRqTndCdENhOUZtdkJidXU0dU16ME1iZWdBWTNBZz09Cg==",
+      "url": "https://github.com/Infuseting/launched/releases/download/v26.2.0/Launched_universal.app.tar.gz"
     },
     "darwin-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdmNSdTFubFplczM5b2FCcHQ4RHJsVHFWTU9XSDVQUndpTVVvOW5PTTQzd0xydUlENDJRalNuM1F4WU0zaXBKU3g2LzhCOEh6b2I3Sm16c0UyLzI3ZjY2dWtsdHpJZGdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1ODkxNjY0CWZpbGU6TGF1bmNoZWQuYXBwLnRhci5negl2ZXJzaW9uOjI2LjEuNQpLSmtGUS8ySU9LR09FQ1ZKcCtoSUtCRHlNbWNTS3hTWVlKSEkxdksrVlNvTnhCZUQ3VW84SGJyOXU5ZFBXUnB5VTFicTg3UjhwNW9SYUVqVHhEMkVBdz09Cg==",
-      "url": "https://github.com/Infuseting/launched/releases/download/v26.1.5/Launched_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdmNSdTFubFplczl3L0NPKzZYWEQyblMwenFLY1lNTzhJYkJiY1ZhUG5qUUR5UG1qSGhVSkwzUzJoTGkzN2FLbWs2NHFnTzhYY1BFbGlwcW5IdS91eXZaOHVaZ1FPQ1F3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTYzMjI5CWZpbGU6TGF1bmNoZWQuYXBwLnRhci5negl2ZXJzaW9uOjI2LjIuMApJMVEzZkJEeEZmbGVqWEhVTVJnSG0wMmVLWUdGZmZsUDFVcTZqR1NGUjlOZ1VzSExiU1JveEdEQVRqTndCdENhOUZtdkJidXU0dU16ME1iZWdBWTNBZz09Cg==",
+      "url": "https://github.com/Infuseting/launched/releases/download/v26.2.0/Launched_universal.app.tar.gz"
     },
     "darwin-aarch64-app": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdmNSdTFubFplczM5b2FCcHQ4RHJsVHFWTU9XSDVQUndpTVVvOW5PTTQzd0xydUlENDJRalNuM1F4WU0zaXBKU3g2LzhCOEh6b2I3Sm16c0UyLzI3ZjY2dWtsdHpJZGdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1ODkxNjY0CWZpbGU6TGF1bmNoZWQuYXBwLnRhci5negl2ZXJzaW9uOjI2LjEuNQpLSmtGUS8ySU9LR09FQ1ZKcCtoSUtCRHlNbWNTS3hTWVlKSEkxdksrVlNvTnhCZUQ3VW84SGJyOXU5ZFBXUnB5VTFicTg3UjhwNW9SYUVqVHhEMkVBdz09Cg==",
-      "url": "https://github.com/Infuseting/launched/releases/download/v26.1.5/Launched_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdmNSdTFubFplczl3L0NPKzZYWEQyblMwenFLY1lNTzhJYkJiY1ZhUG5qUUR5UG1qSGhVSkwzUzJoTGkzN2FLbWs2NHFnTzhYY1BFbGlwcW5IdS91eXZaOHVaZ1FPQ1F3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTYzMjI5CWZpbGU6TGF1bmNoZWQuYXBwLnRhci5negl2ZXJzaW9uOjI2LjIuMApJMVEzZkJEeEZmbGVqWEhVTVJnSG0wMmVLWUdGZmZsUDFVcTZqR1NGUjlOZ1VzSExiU1JveEdEQVRqTndCdENhOUZtdkJidXU0dU16ME1iZWdBWTNBZz09Cg==",
+      "url": "https://github.com/Infuseting/launched/releases/download/v26.2.0/Launched_universal.app.tar.gz"
     },
     "darwin-x86_64-app": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdmNSdTFubFplczM5b2FCcHQ4RHJsVHFWTU9XSDVQUndpTVVvOW5PTTQzd0xydUlENDJRalNuM1F4WU0zaXBKU3g2LzhCOEh6b2I3Sm16c0UyLzI3ZjY2dWtsdHpJZGdNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1ODkxNjY0CWZpbGU6TGF1bmNoZWQuYXBwLnRhci5negl2ZXJzaW9uOjI2LjEuNQpLSmtGUS8ySU9LR09FQ1ZKcCtoSUtCRHlNbWNTS3hTWVlKSEkxdksrVlNvTnhCZUQ3VW84SGJyOXU5ZFBXUnB5VTFicTg3UjhwNW9SYUVqVHhEMkVBdz09Cg==",
-      "url": "https://github.com/Infuseting/launched/releases/download/v26.1.5/Launched_universal.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRdmNSdTFubFplczl3L0NPKzZYWEQyblMwenFLY1lNTzhJYkJiY1ZhUG5qUUR5UG1qSGhVSkwzUzJoTGkzN2FLbWs2NHFnTzhYY1BFbGlwcW5IdS91eXZaOHVaZ1FPQ1F3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTYzMjI5CWZpbGU6TGF1bmNoZWQuYXBwLnRhci5negl2ZXJzaW9uOjI2LjIuMApJMVEzZkJEeEZmbGVqWEhVTVJnSG0wMmVLWUdGZmZsUDFVcTZqR1NGUjlOZ1VzSExiU1JveEdEQVRqTndCdENhOUZtdkJidXU0dU16ME1iZWdBWTNBZz09Cg==",
+      "url": "https://github.com/Infuseting/launched/releases/download/v26.2.0/Launched_universal.app.tar.gz"
     }
   }
 }
