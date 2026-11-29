@@ -79,9 +79,9 @@ export const CrackModal: React.FC<CrackModalProps> = ({
         <div className="space-y-1.5">
           <label
             htmlFor="offline-pseudo"
-            className="text-[11px] font-medium text-white/50 uppercase tracking-wider block"
+            className="text-xs font-medium text-white/60 block"
           >
-            Pseudo Joueur
+            Pseudo joueur
           </label>
           <input
             id="offline-pseudo"
@@ -96,9 +96,9 @@ export const CrackModal: React.FC<CrackModalProps> = ({
               setPseudo(e.target.value);
               if (validationError) setValidationError(null);
             }}
-            placeholder="ex: Jean_Mineur"
+            placeholder="ex: Steve"
             maxLength={16}
-            className="w-full bg-black/40 border border-white/10 focus:border-white/30 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-white/20 outline-none transition-colors"
+            className="w-full bg-black/40 border border-white/10 focus:border-white/30 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-white/25 outline-none transition-colors"
           />
         </div>
 
@@ -106,15 +106,15 @@ export const CrackModal: React.FC<CrackModalProps> = ({
           <button
             type="button"
             onClick={handleCancel}
-            className="flex-1 py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 hover:text-white font-medium text-xs transition-colors cursor-pointer text-center"
+            className="flex-1 py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/75 hover:text-white font-medium text-xs transition-colors cursor-pointer text-center"
           >
             Annuler
           </button>
           <button
             type="submit"
-            className="flex-1 py-2.5 px-4 rounded-xl bg-white text-neutral-950 font-bold text-xs hover:bg-neutral-200 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm text-center"
+            className="flex-1 py-2.5 px-4 rounded-xl bg-white text-neutral-950 font-semibold text-xs hover:bg-neutral-200 transition-colors flex items-center justify-center gap-2 cursor-pointer text-center"
           >
-            <Check className="w-3.5 h-3.5" />
+            <Check className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Valider</span>
           </button>
         </div>

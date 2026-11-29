@@ -8,17 +8,11 @@ import type {
   SessionSettings,
   SettingsTabId,
 } from '../../types';
+import FullScreenOverlay from '../FullScreenOverlay';
 import AccountsTab from './AccountsTab';
 import SettingsGeneralTab from './SettingsGeneralTab';
 import SettingsAdvancedTab from './SettingsAdvancedTab';
-import {
-  ArrowLeft,
-  Users,
-  Palette,
-  Sliders,
-  Terminal,
-  Layers,
-} from 'lucide-react';
+import { Users, Palette, Sliders, Terminal, Layers } from 'lucide-react';
 
 // The WebGL preview is only needed when the skin studio is opened.
 const SkinTab = lazy(() => import('../skin/SkinTab'));
@@ -225,257 +219,218 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       id: 'skin',
       label: 'Skin Studio 3D',
       icon: Palette,
-      desc: 'Aperçu 3D, bibliothèque et personnalisation',
+      desc: 'Aperçu 3D et bibliothèque',
     },
     {
       id: 'general',
-      label: 'Général & RAM',
+      label: 'Général et RAM',
       icon: Sliders,
-      desc: 'Mémoire allouée, logs et mises à jour',
+      desc: 'Mémoire, logs et mises à jour',
     },
     {
       id: 'advanced',
-      label: 'Options Avancées',
+      label: 'Paramètres avancés',
       icon: Terminal,
-      desc: 'Arguments JVM et commande wrapper',
+      desc: 'Arguments JVM et wrapper',
     },
   ];
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          ref={dialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="settings-title"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="fixed inset-x-0 bottom-0 top-8 z-50 bg-neutral-950/98 backdrop-blur-3xl flex flex-col text-white select-none overflow-hidden"
-        >
-          {/* Top Bar Header */}
-          <header className="h-16 px-8 border-b border-white/10 flex items-center justify-between gap-4 bg-black/40 flex-shrink-0">
-            <div className="flex min-w-0 items-center gap-4">
-              <button
-                onClick={() => handlers.handleSettingsToggle(false)}
-                className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap px-4 py-2 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-xs font-bold text-white transition-all cursor-pointer shadow-md"
-              >
-                <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-                <span>Retour au Launcher</span>
-              </button>
-
-              <div className="h-4 w-px shrink-0 bg-white/10" />
-
-              <div className="flex min-w-0 items-center gap-2">
-                <span
-                  id="settings-title"
-                  className="shrink-0 text-sm font-black tracking-tight"
-                >
-                  Paramètres
-                </span>
-                {sessionName && activeSettingsTab !== 'account' && (
-                  <span
-                    title={sessionName}
-                    className="min-w-0 text-[11px] font-medium text-white/50 bg-white/5 px-2.5 py-0.5 rounded-lg border border-white/5 flex items-center gap-1.5"
-                  >
-                    <Layers className="w-3 h-3 shrink-0 text-emerald-400" />
-                    <span className="truncate">Session : {sessionName}</span>
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <div
-              className={`shrink-0 items-center gap-2 text-[11px] text-white/40 font-medium ${activeSettingsTab === 'account' ? 'hidden' : 'sr-only lg:not-sr-only lg:flex'}`}
+    <FullScreenOverlay
+      isOpen={isOpen}
+      dialogRef={dialogRef}
+      titleId="settings-title"
+      backLabel="Retour"
+      onBack={() => handlers.handleSettingsToggle(false)}
+      titleSlot={
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span
+            id="settings-title"
+            className="shrink-0 text-sm font-bold tracking-tight"
+          >
+            Paramètres
+          </span>
+          {sessionName && activeSettingsTab !== 'account' && (
+            <span
+              title={sessionName}
+              className="min-w-0 text-[11px] font-medium text-white/60 bg-white/5 px-2.5 py-0.5 rounded-md border border-white/10 flex items-center gap-1.5"
             >
-              <span>Modifications sauvegardées automatiquement</span>
-            </div>
-          </header>
+              <Layers
+                className="w-3 h-3 shrink-0 text-emerald-400"
+                aria-hidden="true"
+              />
+              <span className="truncate">{sessionName}</span>
+            </span>
+          )}
+        </div>
+      }
+      rightSlot={
+        <span
+          className={`shrink-0 text-[11px] text-white/45 ${activeSettingsTab === 'account' ? 'hidden' : 'sr-only lg:not-sr-only'}`}
+        >
+          Sauvegarde automatique
+        </span>
+      }
+    >
+      <div className="flex-1 flex overflow-hidden">
+        {/* Left Sidebar Navigation */}
+        <aside className="w-56 lg:w-64 border-r border-white/10 bg-black/20 p-4 lg:p-5 flex flex-col justify-between flex-shrink-0">
+          <nav className="space-y-1.5" aria-label="Catégories des paramètres">
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = state.activeSettingsTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => handlers.handleTabChange(tab.id)}
+                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition-colors cursor-pointer border ${
+                    isActive
+                      ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
+                      : 'bg-transparent border-transparent text-white/65 hover:bg-white/5 hover:text-white'
+                  }`}
+                >
+                  <div
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                      isActive
+                        ? 'bg-emerald-500/20 text-emerald-300'
+                        : 'bg-white/5 text-white/45'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <span className="font-semibold text-xs block truncate">
+                      {tab.label}
+                    </span>
+                    <span className="text-[11px] text-white/40 block truncate mt-0.5">
+                      {tab.desc}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </nav>
 
-          {/* Main Full-Page Body */}
-          <div className="flex-1 flex overflow-hidden">
-            {/* Left Sidebar Navigation */}
-            <aside className="w-56 lg:w-64 border-r border-white/10 bg-black/20 p-4 lg:p-5 flex flex-col justify-between flex-shrink-0">
-              <nav className="space-y-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-white/30 px-3 block mb-3">
-                  Navigation
-                </span>
-
-                {tabs.map((tab) => {
-                  const Icon = tab.icon;
-                  const isActive = state.activeSettingsTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      onClick={() => handlers.handleTabChange(tab.id)}
-                      className={`
-                        w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-left transition-all duration-200 cursor-pointer border
-                        ${
-                          isActive
-                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.1)]'
-                            : 'bg-transparent border-transparent text-white/60 hover:bg-white/5 hover:text-white'
-                        }
-                      `}
-                    >
-                      <div
-                        className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                          isActive
-                            ? 'bg-emerald-500/20 text-emerald-300'
-                            : 'bg-white/5 text-white/40'
-                        }`}
-                      >
-                        <Icon className="w-4.5 h-4.5" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <span className="font-bold text-xs block truncate">
-                          {tab.label}
-                        </span>
-                        <span className="text-[10px] text-white/35 block truncate mt-0.5">
-                          {tab.desc}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </nav>
-
-              {/* Version pill */}
-              <div className="pt-4 border-t border-white/5 flex items-center justify-between text-[11px] text-white/40 font-medium px-2">
-                <span className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  Launched Client
-                </span>
-                <span className="font-mono text-white/50">
-                  v{state.appVersion}
-                </span>
-              </div>
-            </aside>
-
-            {/* Right Content Area */}
-            <main className="flex-1 min-w-0 overflow-y-auto p-6 xl:p-10 custom-scrollbar">
-              <div className="max-w-4xl mx-auto">
-                <AnimatePresence mode="wait">
-                  {activeSettingsTab === 'account' && (
-                    <motion.div
-                      key="account"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.2 }}
-                      className="space-y-6"
-                    >
-                      <AccountsTab state={state} handlers={handlers} />
-                    </motion.div>
-                  )}
-
-                  {activeSettingsTab === 'skin' && (
-                    <motion.div
-                      key="skin"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.2 }}
-                      className="space-y-6"
-                    >
-                      <div>
-                        <h2 className="text-2xl font-black tracking-tight">
-                          Studio de Skin 3D
-                        </h2>
-                        <p className="text-white/40 text-xs mt-1">
-                          Visualisez votre personnage en 3D en temps réel,
-                          changez de modèle et appliquez vos skins
-                          personnalisés.
-                        </p>
-                      </div>
-
-                      <Suspense
-                        fallback={
-                          <p
-                            role="status"
-                            className="py-12 text-center text-sm text-white/60"
-                          >
-                            Chargement du studio de skins…
-                          </p>
-                        }
-                      >
-                        <SkinTab />
-                      </Suspense>
-                    </motion.div>
-                  )}
-
-                  {activeSettingsTab === 'general' && (
-                    <motion.div
-                      key="general"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.2 }}
-                      className="space-y-6"
-                    >
-                      <div>
-                        <h2 className="text-2xl font-black tracking-tight">
-                          Options Générales & Mémoire
-                        </h2>
-                        <p className="text-white/40 text-xs mt-1">
-                          Configurez les performances d'exécution et les
-                          préférences du launcher.
-                        </p>
-                      </div>
-
-                      <SettingsGeneralTab
-                        localMinRam={localMinRam}
-                        localMaxRam={localMaxRam}
-                        localShowLogs={localShowLogs}
-                        maxSystemRam={Math.max(
-                          2,
-                          Math.round(maxSystemRam / 1024),
-                        )}
-                        state={state}
-                        handlers={handlers}
-                        onMinRamChange={handleMinRamChange}
-                        onMaxRamChange={handleMaxRamChange}
-                        onShowLogsChange={handleShowLogsChange}
-                      />
-                    </motion.div>
-                  )}
-
-                  {activeSettingsTab === 'advanced' && (
-                    <motion.div
-                      key="advanced"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.2 }}
-                      className="space-y-6"
-                    >
-                      <div>
-                        <h2 className="text-2xl font-black tracking-tight">
-                          Paramètres Avancés
-                        </h2>
-                        <p className="text-white/40 text-xs mt-1">
-                          Options techniques avancées pour la JVM et les
-                          commandes de lancement.
-                        </p>
-                      </div>
-
-                      <SettingsAdvancedTab
-                        localJvmArgs={localJvmArgs}
-                        localWrapperCommand={localWrapperCommand}
-                        onJvmArgsChange={handleJvmArgsChange}
-                        onWrapperCommandChange={handleWrapperCommandChange}
-                      />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            </main>
+          <div className="pt-4 border-t border-white/10 flex items-center justify-between text-[11px] text-white/45 px-2">
+            <span>Launched</span>
+            <span className="font-mono">v{state.appVersion}</span>
           </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+        </aside>
+
+        {/* Right Content Area */}
+        <main className="flex-1 min-w-0 overflow-y-auto p-6 xl:p-8 custom-scrollbar">
+          <div className="max-w-4xl mx-auto">
+            <AnimatePresence mode="wait">
+              {activeSettingsTab === 'account' && (
+                <motion.div
+                  key="account"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.14 }}
+                  className="space-y-6"
+                >
+                  <AccountsTab state={state} handlers={handlers} />
+                </motion.div>
+              )}
+
+              {activeSettingsTab === 'skin' && (
+                <motion.div
+                  key="skin"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.14 }}
+                  className="space-y-6"
+                >
+                  <div>
+                    <h2 className="text-xl font-bold tracking-tight">
+                      Studio de skin 3D
+                    </h2>
+                    <p className="text-white/50 text-xs mt-1">
+                      Aperçu 3D, modèle de bras et skins enregistrés.
+                    </p>
+                  </div>
+
+                  <Suspense
+                    fallback={
+                      <p
+                        role="status"
+                        className="py-12 text-center text-sm text-white/60"
+                      >
+                        Chargement du studio de skins…
+                      </p>
+                    }
+                  >
+                    <SkinTab />
+                  </Suspense>
+                </motion.div>
+              )}
+
+              {activeSettingsTab === 'general' && (
+                <motion.div
+                  key="general"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.14 }}
+                  className="space-y-6"
+                >
+                  <div>
+                    <h2 className="text-xl font-bold tracking-tight">
+                      Général et mémoire
+                    </h2>
+                    <p className="text-white/50 text-xs mt-1">
+                      Mémoire allouée à Java, console de logs et mises à jour.
+                    </p>
+                  </div>
+
+                  <SettingsGeneralTab
+                    localMinRam={localMinRam}
+                    localMaxRam={localMaxRam}
+                    localShowLogs={localShowLogs}
+                    maxSystemRam={Math.max(2, Math.round(maxSystemRam / 1024))}
+                    state={state}
+                    handlers={handlers}
+                    onMinRamChange={handleMinRamChange}
+                    onMaxRamChange={handleMaxRamChange}
+                    onShowLogsChange={handleShowLogsChange}
+                  />
+                </motion.div>
+              )}
+
+              {activeSettingsTab === 'advanced' && (
+                <motion.div
+                  key="advanced"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.14 }}
+                  className="space-y-6"
+                >
+                  <div>
+                    <h2 className="text-xl font-bold tracking-tight">
+                      Paramètres avancés
+                    </h2>
+                    <p className="text-white/50 text-xs mt-1">
+                      Arguments JVM et commande wrapper de lancement.
+                    </p>
+                  </div>
+
+                  <SettingsAdvancedTab
+                    localJvmArgs={localJvmArgs}
+                    localWrapperCommand={localWrapperCommand}
+                    onJvmArgsChange={handleJvmArgsChange}
+                    onWrapperCommandChange={handleWrapperCommandChange}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </main>
+      </div>
+    </FullScreenOverlay>
   );
 };
 

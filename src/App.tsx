@@ -131,7 +131,7 @@ export const App: React.FC<AppProps> = ({ handlers }) => {
                         ? handlers.handleDiscordCancel()
                         : handlers.handleDiscordLogin())
                     }
-                    className="mt-3 mr-2 min-h-11 rounded-lg bg-emerald-500 px-4 text-sm font-semibold text-neutral-950 hover:bg-emerald-400 disabled:opacity-50"
+                    className="mt-3 mr-2 min-h-11 rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-neutral-950 transition-colors hover:bg-emerald-400 disabled:opacity-50"
                   >
                     {launcherState.discordBusy
                       ? 'Annuler la connexion'
@@ -142,7 +142,7 @@ export const App: React.FC<AppProps> = ({ handlers }) => {
                 type="button"
                 disabled={launcherState.sessionsLoading}
                 onClick={() => void handlers.handleRefreshSessions()}
-                className="mt-3 min-h-11 rounded-lg bg-white/10 px-4 text-sm hover:bg-white/20 disabled:opacity-50"
+                className="mt-3 min-h-11 rounded-xl bg-white/10 px-4 text-sm font-medium transition-colors hover:bg-white/15 disabled:opacity-50"
               >
                 {launcherState.sessionsLoading
                   ? 'Actualisation…'
@@ -152,7 +152,7 @@ export const App: React.FC<AppProps> = ({ handlers }) => {
                 <button
                   type="button"
                   onClick={handlers.handleDismissSessionLink}
-                  className="mt-3 ml-2 min-h-11 rounded-lg bg-white/10 px-4 text-sm hover:bg-white/20"
+                  className="mt-3 ml-2 min-h-11 rounded-xl bg-white/10 px-4 text-sm font-medium transition-colors hover:bg-white/15"
                 >
                   Ignorer ce lien
                 </button>

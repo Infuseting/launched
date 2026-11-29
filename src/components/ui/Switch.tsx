@@ -34,7 +34,7 @@ export const Switch: React.FC<SwitchProps> = ({
         border border-white/10 p-0.5 transition-colors duration-300 ease-in-out focus:outline-none focus-visible:ring-2
         focus-visible:ring-emerald-500 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950
         disabled:cursor-not-allowed disabled:opacity-40
-        ${checked ? 'bg-emerald-500/90 shadow-[0_0_12px_rgba(16,185,129,0.35)]' : 'bg-neutral-800/80'}
+        ${checked ? 'bg-emerald-500' : 'bg-neutral-800'}
         ${className}
       `}
     >

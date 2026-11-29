@@ -188,10 +188,7 @@ export const SkinTab: React.FC = () => {
       setCurrentVariant(uploadVariant);
       setUploadB64(null);
       setUploadName('');
-      notify(
-        'ok',
-        `"${entry.name}" appliqué et enregistré dans votre bibliothèque !`,
-      );
+      notify('ok', `"${entry.name}" appliqué et enregistré.`);
       await syncProfileFromMojang();
     } catch (e) {
       notify('err', String(e));
@@ -206,7 +203,7 @@ export const SkinTab: React.FC = () => {
       await skinService.applySkinFromHistory(skin.id, skin);
       setCurrentSkinB64(skin.textureB64);
       setCurrentVariant(skin.variant);
-      notify('ok', `"${skin.name}" est maintenant votre skin actif !`);
+      notify('ok', `"${skin.name}" défini comme skin actif.`);
       await syncProfileFromMojang();
     } catch (e) {
       notify('err', String(e));
@@ -281,25 +278,10 @@ export const SkinTab: React.FC = () => {
         )}
       </AnimatePresence>
 
-      <div className="grid grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* 3D Viewer Card */}
-        <div className="col-span-5 flex flex-col items-center gap-3">
-          <div
-            className="w-full relative rounded-3xl overflow-hidden border border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.7)] flex items-center justify-center p-2"
-            style={{
-              background:
-                'radial-gradient(ellipse at 50% 30%, #1a2232 0%, #090c14 100%)',
-              minHeight: '460px',
-            }}
-          >
-            <div
-              className="absolute bottom-4 inset-x-8 h-16 rounded-full opacity-40 pointer-events-none"
-              style={{
-                background:
-                  'radial-gradient(ellipse at center, rgba(52,211,153,0.3) 0%, transparent 70%)',
-              }}
-            />
-
+        <div className="lg:col-span-5 flex flex-col items-center gap-3">
+          <div className="w-full rounded-2xl overflow-hidden border border-white/10 bg-[#0d111a] flex items-center justify-center p-2 min-h-[440px]">
             <Skin3DViewer
               textureB64={viewer3dB64}
               skinUrl={
@@ -310,7 +292,7 @@ export const SkinTab: React.FC = () => {
               }
               variant={viewer3dVariant}
               width={320}
-              height={440}
+              height={420}
               animate={animating}
             />
           </div>
@@ -319,38 +301,41 @@ export const SkinTab: React.FC = () => {
             <button
               type="button"
               onClick={() => setAnimating((a) => !a)}
-              className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-2xl text-xs font-bold uppercase tracking-wider border transition-all cursor-pointer shadow-md ${
+              className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
                 animating
-                  ? 'bg-emerald-500/20 border-emerald-500/30 text-emerald-300'
-                  : 'bg-white/5 border-white/10 text-white/50 hover:bg-white/10'
+                  ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
+                  : 'bg-white/5 border-white/10 text-white/65 hover:bg-white/10'
               }`}
             >
               {animating ? (
-                <Pause className="w-3.5 h-3.5" />
+                <Pause className="w-3.5 h-3.5" aria-hidden="true" />
               ) : (
-                <Play className="w-3.5 h-3.5" />
+                <Play className="w-3.5 h-3.5" aria-hidden="true" />
               )}
               <span>{animating ? 'Pause' : 'Marche'}</span>
             </button>
             <button
               type="button"
               onClick={handleReset}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/50 hover:text-white text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-md"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/65 hover:text-white text-xs font-semibold transition-colors cursor-pointer"
               title="Réinitialiser au skin par défaut"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Défaut</span>
             </button>
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs text-white/30 font-medium">
-            <MousePointerClick className="w-3.5 h-3.5 opacity-60" />
-            <span>Glisser pour pivoter · Molette pour zoomer</span>
+          <div className="flex items-center gap-1.5 text-xs text-white/40">
+            <MousePointerClick
+              className="w-3.5 h-3.5 opacity-70"
+              aria-hidden="true"
+            />
+            <span>Glisser pour pivoter, molette pour zoomer</span>
           </div>
 
           {(profile?.name || authCache?.name) && (
-            <div className="text-xs font-mono text-emerald-400 bg-emerald-950/40 border border-emerald-500/25 px-3 py-1 rounded-xl">
-              Joueur : {profile?.name || authCache?.name}
+            <div className="text-xs font-mono text-emerald-400">
+              {profile?.name || authCache?.name}
             </div>
           )}
         </div>

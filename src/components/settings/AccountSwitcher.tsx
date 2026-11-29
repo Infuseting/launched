@@ -20,16 +20,16 @@ export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
 }) => (
   <section
     aria-labelledby="minecraft-accounts-title"
-    className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025]"
+    className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]"
   >
-    <header className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-3 sm:px-5">
+    <header className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-3.5">
       <h3
         id="minecraft-accounts-title"
         className="flex items-center gap-2.5 text-sm font-semibold text-white"
       >
-        <Box aria-hidden="true" className="h-4.5 w-4.5 text-emerald-300" />
+        <Box aria-hidden="true" className="h-4 w-4 text-emerald-400" />
         Minecraft
-        <span className="ml-1 text-xs font-normal text-white/45">
+        <span className="ml-1 text-xs font-mono font-normal text-white/45">
           {accounts.length}
         </span>
       </h3>
@@ -37,7 +37,7 @@ export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
         type="button"
         onClick={() => void onAdd()}
         aria-label="Ajouter un compte Minecraft avec Microsoft"
-        className="flex min-h-10 items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 text-xs font-semibold text-white/80 transition-colors hover:border-emerald-400/30 hover:bg-emerald-400/10 hover:text-emerald-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
+        className="flex min-h-9 items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-semibold text-white/85 transition-colors hover:border-emerald-400/30 hover:bg-emerald-500/15 hover:text-emerald-200 cursor-pointer"
       >
         <Plus aria-hidden="true" className="h-3.5 w-3.5" />
         Ajouter
@@ -99,7 +99,7 @@ export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
                     type="button"
                     onClick={() => void onSwap(account.uuid)}
                     aria-label={'Utiliser le compte ' + account.name}
-                    className="min-h-10 rounded-lg px-3 text-xs font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-emerald-300"
+                    className="min-h-9 rounded-xl px-3 text-xs font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
                   >
                     Utiliser
                   </button>
@@ -109,7 +109,7 @@ export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
                   onClick={() => void onRemove(account.uuid)}
                   title="Retirer ce compte"
                   aria-label={'Retirer le compte Minecraft ' + account.name}
-                  className="flex h-10 w-10 items-center justify-center rounded-lg text-white/40 transition-colors hover:bg-red-400/10 hover:text-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-300"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl text-white/45 transition-colors hover:bg-red-500/15 hover:text-red-300 cursor-pointer"
                 >
                   <Trash2 aria-hidden="true" className="h-4 w-4" />
                 </button>

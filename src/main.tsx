@@ -29,33 +29,12 @@ function renderFatalError(root: ReactDOM.Root, error: unknown): void {
   const message = error instanceof Error ? error.message : String(error);
 
   root.render(
-    <div
-      style={{
-        minHeight: '100vh',
-        background: '#111',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '2rem',
-        color: 'white',
-        fontFamily: 'Inter, sans-serif',
-      }}
-    >
-      <div
-        style={{
-          textAlign: 'center',
-          color: '#ff4444',
-          border: '1px solid rgba(255,0,0,0.3)',
-          padding: '2rem',
-          borderRadius: '12px',
-          background: 'rgba(255,0,0,0.05)',
-          maxWidth: '400px',
-        }}
-      >
-        <h2 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>
-          Error Loading Sessions
+    <div className="min-h-screen bg-neutral-950 flex items-center justify-center p-8 text-white">
+      <div className="max-w-md w-full rounded-2xl border border-red-500/25 bg-neutral-900 p-6 text-center space-y-2">
+        <h2 className="text-lg font-bold text-red-400">
+          Impossible de charger les sessions
         </h2>
-        <p style={{ opacity: 0.8, fontSize: '0.875rem' }}>{message}</p>
+        <p className="text-sm text-white/75 break-words">{message}</p>
       </div>
     </div>,
   );

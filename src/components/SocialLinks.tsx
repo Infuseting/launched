@@ -47,14 +47,13 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
         return (
           <motion.button
             key={link.url + index}
-            initial={{ opacity: 0, x: 20 }}
+            initial={{ opacity: 0, x: 16 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.05 * index, duration: 0.3 }}
-            whileHover={{ scale: 1.08, x: -2 }}
-            whileTap={{ scale: 0.94 }}
+            transition={{ delay: 0.04 * index, duration: 0.2 }}
             onClick={() => handleLinkClick(link.url)}
             title={link.name}
-            className="group relative w-10 h-10 rounded-2xl bg-neutral-900/70 hover:bg-neutral-800/90 border border-white/10 hover:border-white/20 backdrop-blur-2xl flex items-center justify-center cursor-pointer transition-all duration-200 shadow-[0_8px_32px_rgba(0,0,0,0.3)] text-white/70 hover:text-white"
+            aria-label={link.name}
+            className="group relative w-10 h-10 rounded-2xl bg-neutral-900/75 hover:bg-neutral-800/85 border border-white/10 hover:border-white/20 backdrop-blur-xl flex items-center justify-center cursor-pointer transition-colors duration-150 shadow-lg text-white/70 hover:text-white"
           >
             {isRemote || (assetsPath && !link.icon.includes(' ')) ? (
               <img

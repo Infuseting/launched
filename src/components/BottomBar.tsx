@@ -46,7 +46,6 @@ export const BottomBar: React.FC<BottomBarProps> = ({
   const totalFiles = syncProgress.total_files || 0;
   const percentage = Math.round(syncProgress.percentage || 0);
 
-  // Short display label for the button face
   const fileNameOnly = currentFile
     ? currentFile.split(/[/\\]/).pop() || currentFile
     : 'Synchronisation...';
@@ -58,29 +57,28 @@ export const BottomBar: React.FC<BottomBarProps> = ({
         <AnimatePresence>
           {showStatusPopover && (
             <motion.div
-              initial={{ opacity: 0, y: 8, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 8, scale: 0.96 }}
-              transition={{ duration: 0.15 }}
-              className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-64 p-4 rounded-2xl bg-neutral-900/95 border border-white/10 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.6)] text-white space-y-3 z-50 pointer-events-none"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 6 }}
+              transition={{ duration: 0.14 }}
+              className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-64 p-4 rounded-2xl bg-neutral-900/95 border border-white/10 backdrop-blur-xl shadow-2xl text-white space-y-3 z-50 pointer-events-none"
             >
-              {/* Game Server Status */}
               <div>
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-white/40 mb-1.5">
-                  <Server className="w-3 h-3" />
-                  <span>Serveur de Jeu</span>
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-white/50 mb-1.5">
+                  <Server className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Serveur de jeu</span>
                 </div>
                 <div className="flex justify-between items-center text-xs bg-white/5 px-2.5 py-1.5 rounded-xl border border-white/5">
                   <div className="flex items-center gap-2">
                     <div
-                      className={`w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]' : 'bg-red-400'}`}
+                      className={`w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-red-400'}`}
                     />
                     <span className="font-semibold">
                       {isOnline ? 'En ligne' : 'Hors ligne'}
                     </span>
                   </div>
                   <div className="flex items-center gap-1 font-mono text-white/60 text-[11px]">
-                    <Users className="w-3 h-3 opacity-60" />
+                    <Users className="w-3 h-3 opacity-60" aria-hidden="true" />
                     <span>
                       {isOnline ? `${playersOnline}/${playersMax}` : '--'}
                     </span>
@@ -88,10 +86,9 @@ export const BottomBar: React.FC<BottomBarProps> = ({
                 </div>
               </div>
 
-              {/* Mojang Services */}
               <div className="space-y-1.5 pt-1 border-t border-white/5">
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-white/40 mb-1">
-                  <Shield className="w-3 h-3" />
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-white/50 mb-1">
+                  <Shield className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Services Mojang</span>
                 </div>
                 {[
@@ -107,7 +104,7 @@ export const BottomBar: React.FC<BottomBarProps> = ({
                   },
                   {
                     id: 'api',
-                    label: 'API & Skins',
+                    label: 'API et skins',
                     ok: mojangStatus?.api ?? true,
                   },
                 ].map((svc) => (
@@ -126,34 +123,35 @@ export const BottomBar: React.FC<BottomBarProps> = ({
           )}
         </AnimatePresence>
 
-        {/* Clickable Session Card */}
-        <motion.button
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
+        <button
+          type="button"
           onMouseEnter={() => setShowStatusPopover(true)}
           onMouseLeave={() => setShowStatusPopover(false)}
           onFocus={() => setShowStatusPopover(true)}
           onBlur={() => setShowStatusPopover(false)}
           onClick={onServerSelectClick}
-          className="group flex items-center gap-3 px-5 py-2 rounded-2xl bg-neutral-900/60 hover:bg-neutral-800/80 border border-white/10 hover:border-white/20 backdrop-blur-2xl transition-all duration-200 cursor-pointer shadow-lg"
+          className="group flex items-center gap-3 px-5 py-2 rounded-2xl bg-neutral-900/70 hover:bg-neutral-800/85 border border-white/10 hover:border-white/20 backdrop-blur-xl transition-colors duration-150 cursor-pointer shadow-lg"
         >
           <div className="flex items-center gap-2">
             <div
-              className={`w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]' : 'bg-red-400'}`}
+              className={`w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-red-400'}`}
             />
-            <span className="text-white font-black text-sm tracking-tight group-hover:text-emerald-300 transition-colors">
+            <span className="text-white font-bold text-sm tracking-tight group-hover:text-emerald-300 transition-colors">
               {session?.name || 'Launched'}
             </span>
           </div>
 
-          <div className="h-3.5 w-px bg-white/10" />
+          <div className="h-3.5 w-px bg-white/10" aria-hidden="true" />
 
-          <div className="flex items-center gap-1.5 text-white/40 group-hover:text-white/70 text-[11px] font-medium transition-colors">
-            <Layers className="w-3.5 h-3.5" />
+          <div className="flex items-center gap-1.5 text-white/50 group-hover:text-white/80 text-[11px] font-medium transition-colors">
+            <Layers className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Changer</span>
-            <ChevronUp className="w-3 h-3 group-hover:-translate-y-0.5 transition-transform" />
+            <ChevronUp
+              aria-hidden="true"
+              className="w-3 h-3 transition-transform group-hover:-translate-y-0.5"
+            />
           </div>
-        </motion.button>
+        </button>
       </div>
 
       {/* Hero Play & Sync Button Container */}
@@ -162,32 +160,30 @@ export const BottomBar: React.FC<BottomBarProps> = ({
         onMouseEnter={() => isSyncing && setShowSyncTooltip(true)}
         onMouseLeave={() => setShowSyncTooltip(false)}
       >
-        {/* Full File Sync Tooltip */}
         <AnimatePresence>
           {isSyncing && showSyncTooltip && (
             <motion.div
-              initial={{ opacity: 0, y: 10, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 8, scale: 0.96 }}
-              transition={{ duration: 0.15 }}
-              className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-[360px] p-4 rounded-2xl bg-neutral-900/98 border border-white/15 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.8)] text-white space-y-2.5 z-50"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              transition={{ duration: 0.14 }}
+              className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-[360px] p-4 rounded-2xl bg-neutral-900/95 border border-white/15 backdrop-blur-xl shadow-2xl text-white space-y-2.5 z-50"
             >
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400">
-                  <Download className="w-3.5 h-3.5 animate-bounce" />
-                  <span>Détails du téléchargement</span>
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-400">
+                  <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Téléchargement</span>
                 </div>
                 {totalFiles > 0 && (
-                  <span className="text-[10px] font-mono font-bold text-white/60 bg-white/5 px-2 py-0.5 rounded-md border border-white/5">
+                  <span className="text-[11px] font-mono font-semibold text-white/60 bg-white/5 px-2 py-0.5 rounded-md border border-white/5">
                     {filesDone} / {totalFiles} fichiers
                   </span>
                 )}
               </div>
 
-              {/* Complete File Path */}
               <div className="p-2.5 rounded-xl bg-black/50 border border-white/5 space-y-1">
-                <div className="flex items-center gap-1 text-[10px] text-white/40 font-semibold">
-                  <FileText className="w-3 h-3" />
+                <div className="flex items-center gap-1 text-[11px] text-white/45 font-medium">
+                  <FileText className="w-3 h-3" aria-hidden="true" />
                   <span>Fichier en cours :</span>
                 </div>
                 <p className="font-mono text-xs text-white/90 break-all leading-relaxed max-h-24 overflow-y-auto custom-scrollbar pr-1">
@@ -195,11 +191,8 @@ export const BottomBar: React.FC<BottomBarProps> = ({
                 </p>
               </div>
 
-              {/* Progress and percentage */}
               <div className="flex justify-between items-center text-xs pt-0.5">
-                <span className="text-white/50 text-[11px]">
-                  Progression totale
-                </span>
+                <span className="text-white/50 text-[11px]">Progression</span>
                 <span className="font-mono font-bold text-emerald-400 tabular-nums">
                   {percentage}%
                 </span>
@@ -208,72 +201,53 @@ export const BottomBar: React.FC<BottomBarProps> = ({
           )}
         </AnimatePresence>
 
-        <motion.button
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: isSyncing || canPlay ? 1 : 0.5, scale: 1 }}
-          whileHover={canPlay ? { scale: 1.03, y: -2 } : {}}
-          whileTap={canPlay ? { scale: 0.97 } : {}}
+        <button
+          type="button"
           onClick={onPlayClick}
           disabled={!canPlay}
           className={`
             relative overflow-hidden
             w-full h-[60px] rounded-2xl
             flex items-center justify-center
-            transition-all duration-300 cursor-pointer disabled:cursor-not-allowed
+            transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed
             ${
               isSyncing
-                ? 'bg-neutral-900/90 border border-white/10 shadow-2xl cursor-pointer'
-                : 'bg-gradient-to-r from-emerald-500 via-emerald-400 to-teal-400 text-neutral-950 font-black border border-emerald-300/40 shadow-[0_12px_40px_-8px_rgba(16,185,129,0.5)] hover:shadow-[0_16px_50px_-6px_rgba(16,185,129,0.65)] hover:brightness-105'
+                ? 'bg-neutral-900/95 border border-white/10 shadow-xl cursor-default'
+                : 'bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-black border border-emerald-400/50 shadow-xl disabled:opacity-50'
             }
           `}
         >
-          <AnimatePresence mode="wait">
-            {isSyncing ? (
-              <motion.div
-                key="syncing"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                className="flex flex-col justify-center w-full px-6 gap-1.5"
-              >
-                <div className="flex items-center justify-between text-xs font-bold text-white">
-                  <span className="text-white/80 truncate max-w-[220px] text-[11px] font-medium">
-                    {fileNameOnly}
-                  </span>
-                  <span className="font-mono text-emerald-400 tabular-nums">
-                    {percentage}%
-                  </span>
-                </div>
-                <div className="w-full h-2 bg-neutral-800 rounded-full overflow-hidden border border-white/5">
-                  <motion.div
-                    className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full shadow-[0_0_12px_rgba(52,211,153,0.8)]"
-                    initial={{ width: 0 }}
-                    animate={{ width: `${Math.max(2, percentage)}%` }}
-                    transition={{ type: 'spring', bounce: 0, duration: 0.3 }}
-                  />
-                </div>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="play"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                className="flex items-center gap-3"
-              >
-                <Play className="w-6 h-6 fill-current text-neutral-950" />
-                <span className="text-xl tracking-widest uppercase font-black">
-                  JOUER
+          {isSyncing ? (
+            <div className="flex flex-col justify-center w-full px-6 gap-1.5">
+              <div className="flex items-center justify-between text-xs font-bold text-white">
+                <span className="text-white/80 truncate max-w-[220px] text-[11px] font-medium">
+                  {fileNameOnly}
                 </span>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Shimmer light pass on hover */}
-          {!isSyncing && (
-            <div className="absolute -inset-full bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-[-25deg] translate-x-[-150%] group-hover:translate-x-[150%] transition-transform duration-1000 pointer-events-none" />
+                <span className="font-mono text-emerald-400 tabular-nums">
+                  {percentage}%
+                </span>
+              </div>
+              <div className="w-full h-2 bg-neutral-800 rounded-full overflow-hidden border border-white/5">
+                <motion.div
+                  className="h-full bg-emerald-400 rounded-full"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${Math.max(2, percentage)}%` }}
+                  transition={{ type: 'spring', bounce: 0, duration: 0.3 }}
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center gap-3">
+              <Play
+                className="w-6 h-6 fill-current text-neutral-950"
+                aria-hidden="true"
+              />
+              <span className="text-xl tracking-widest uppercase font-black">
+                JOUER
+              </span>
+            </div>
           )}
-        </motion.button>
+        </button>
       </div>
     </footer>
   );

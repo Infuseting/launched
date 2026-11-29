@@ -54,7 +54,7 @@ export const NoticeModal: React.FC<NoticeModalProps> = ({
           <button
             type="button"
             onClick={() => onResolve(false)}
-            className="px-4 py-2 rounded-lg text-xs font-medium text-white/75 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-colors cursor-pointer"
+            className="px-4 py-2.5 rounded-xl text-xs font-medium text-white/75 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-colors cursor-pointer"
           >
             {dialog?.cancelLabel}
           </button>
@@ -62,7 +62,7 @@ export const NoticeModal: React.FC<NoticeModalProps> = ({
         <button
           type="button"
           onClick={() => onResolve(true)}
-          className="px-4 py-2 rounded-lg text-xs font-semibold bg-white text-black hover:bg-white/90 transition-colors cursor-pointer"
+          className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-white text-neutral-950 hover:bg-neutral-200 transition-colors cursor-pointer"
         >
           {dialog?.confirmLabel ?? 'Compris'}
         </button>

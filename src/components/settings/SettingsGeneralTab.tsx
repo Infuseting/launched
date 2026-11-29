@@ -37,26 +37,26 @@ export const SettingsGeneralTab: React.FC<SettingsGeneralTabProps> = ({
   onShowLogsChange,
 }) => {
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* RAM Allocation Panel */}
-      <div className="bg-white/[0.03] border border-white/10 rounded-3xl p-6 space-y-6">
-        <div className="flex items-center gap-2.5 pb-2 border-b border-white/5">
+      <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 space-y-5">
+        <div className="flex items-center gap-3 pb-3 border-b border-white/10">
           <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-center text-emerald-400">
-            <Cpu className="w-4 h-4" />
+            <Cpu className="w-4 h-4" aria-hidden="true" />
           </div>
           <div>
-            <h3 className="text-white font-black text-sm tracking-tight">
-              Allocation de la Mémoire RAM
+            <h3 className="text-white font-semibold text-sm tracking-tight">
+              Mémoire RAM
             </h3>
-            <p className="text-[11px] text-white/40">
-              Mémoire maximale du système détectée : {maxSystemRam} Go
+            <p className="text-[11px] text-white/45">
+              Mémoire détectée : {maxSystemRam} Go
             </p>
           </div>
         </div>
 
-        <div className="grid gap-6">
+        <div className="grid gap-5">
           <Slider
-            label="RAM Minimale au Démarrage"
+            label="RAM minimale"
             min={1}
             max={maxSystemRam}
             step={1}
@@ -66,7 +66,7 @@ export const SettingsGeneralTab: React.FC<SettingsGeneralTabProps> = ({
           />
 
           <Slider
-            label="RAM Maximale Allouée (Recommandé : 4 à 8 Go)"
+            label="RAM maximale"
             min={1}
             max={maxSystemRam}
             step={1}
@@ -78,18 +78,18 @@ export const SettingsGeneralTab: React.FC<SettingsGeneralTabProps> = ({
       </div>
 
       {/* Logs & Diagnostics Panel */}
-      <div className="bg-white/[0.03] border border-white/10 rounded-3xl p-6">
-        <div className="flex items-center justify-between">
+      <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-6">
+        <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white/60">
-              <Terminal className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white/70">
+              <Terminal className="w-4 h-4" aria-hidden="true" />
             </div>
             <div>
-              <h4 className="text-white font-bold text-xs">
-                Afficher la console de logs en jeu
-              </h4>
-              <p className="text-white/40 text-[11px]">
-                Ouvre une fenêtre détaillée pendant le lancement
+              <h3 className="text-white font-semibold text-sm tracking-tight">
+                Console de logs en jeu
+              </h3>
+              <p className="text-white/45 text-[11px]">
+                Ouvre une fenêtre de logs pendant l&apos;exécution
               </p>
             </div>
           </div>
@@ -103,17 +103,17 @@ export const SettingsGeneralTab: React.FC<SettingsGeneralTabProps> = ({
 
       {/* Launcher Update Panel */}
       <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white/90">
-              <ArrowUpCircle className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white/85">
+              <ArrowUpCircle className="w-4 h-4" aria-hidden="true" />
             </div>
             <div>
-              <h4 className="text-white font-semibold text-xs tracking-tight">
-                Mise à jour du Launcher
-              </h4>
-              <p className="text-white/40 text-[11px] font-mono">
-                Version actuelle : v{state.appVersion}
+              <h3 className="text-white font-semibold text-sm tracking-tight">
+                Mise à jour du launcher
+              </h3>
+              <p className="text-white/45 text-[11px] font-mono">
+                v{state.appVersion}
               </p>
             </div>
           </div>
@@ -122,9 +122,10 @@ export const SettingsGeneralTab: React.FC<SettingsGeneralTabProps> = ({
             type="button"
             onClick={() => void handlers.handleCheckUpdate()}
             disabled={state.isCheckingUpdate || state.isInstallingUpdate}
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-semibold transition-all duration-150 cursor-pointer disabled:opacity-40"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
           >
             <RefreshCw
+              aria-hidden="true"
               className={`w-3.5 h-3.5 ${state.isCheckingUpdate ? 'animate-spin' : ''}`}
             />
             <span>{state.isCheckingUpdate ? 'Recherche...' : 'Vérifier'}</span>
@@ -139,8 +140,8 @@ export const SettingsGeneralTab: React.FC<SettingsGeneralTabProps> = ({
                 <span className="text-xs font-semibold text-white block">
                   Version {state.updateManifest.version} disponible
                 </span>
-                <span className="text-[11px] text-white/40 block truncate">
-                  Une nouvelle version est prête à être installée
+                <span className="text-[11px] text-white/45 block truncate">
+                  Prête à installer
                 </span>
               </div>
             </div>
@@ -148,24 +149,25 @@ export const SettingsGeneralTab: React.FC<SettingsGeneralTabProps> = ({
               type="button"
               onClick={() => void handlers.handleInstallUpdate()}
               disabled={state.isInstallingUpdate}
-              className="px-4 py-1.5 rounded-xl bg-white text-neutral-950 font-bold text-xs hover:bg-neutral-200 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50 flex-shrink-0 shadow-sm"
+              className="px-4 py-2 rounded-xl bg-white text-neutral-950 font-semibold text-xs hover:bg-neutral-200 transition-colors cursor-pointer disabled:opacity-50 flex-shrink-0"
             >
               {state.isInstallingUpdate ? 'Installation...' : 'Installer'}
             </button>
           </div>
         )}
       </div>
-      <div className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+
+      {/* Discord Panel */}
+      <div className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
         <div className="flex min-w-0 items-center gap-3">
-          <DiscordIcon
-            aria-hidden="true"
-            className="h-5 w-6 shrink-0 text-indigo-300"
-          />
+          <div className="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-400/25 flex items-center justify-center text-indigo-300 shrink-0">
+            <DiscordIcon aria-hidden="true" className="h-4 w-5" />
+          </div>
           <div>
-            <h4 className="text-xs font-semibold text-white">
+            <h3 className="text-sm font-semibold text-white tracking-tight">
               Discord Launched
-            </h4>
-            <p className="mt-1 text-[11px] text-white/40">
+            </h3>
+            <p className="text-[11px] text-white/45">
               Support et annonces du launcher
             </p>
           </div>
@@ -173,7 +175,7 @@ export const SettingsGeneralTab: React.FC<SettingsGeneralTabProps> = ({
         <button
           type="button"
           onClick={() => void open('https://discord.gg/MT2urwnNx')}
-          className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-white/5 px-3.5 text-xs font-medium text-white/70 transition-colors hover:bg-indigo-400/10 hover:text-indigo-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300"
+          className="flex min-h-10 shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 text-xs font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
         >
           Rejoindre
           <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />

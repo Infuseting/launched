@@ -99,15 +99,15 @@ export const UpdatePromptModal: React.FC<UpdatePromptModalProps> = ({
       onClose={onDismiss}
     >
       <div className="space-y-1.5">
-        <span className="text-[11px] font-medium text-white/40 uppercase tracking-wider block">
+        <span className="text-xs font-medium text-white/50 block">
           Notes de version
         </span>
-        <div className="max-h-52 overflow-y-auto p-4 rounded-xl bg-black/40 border border-white/5 custom-scrollbar">
+        <div className="max-h-52 overflow-y-auto p-4 rounded-xl bg-black/40 border border-white/10 custom-scrollbar">
           {manifest?.body ? (
             renderReleaseNotes(manifest.body)
           ) : (
-            <p className="text-white/40 text-xs italic">
-              Aucun détail spécifique fourni pour cette version.
+            <p className="text-white/45 text-xs">
+              Aucune note fournie pour cette version.
             </p>
           )}
         </div>
@@ -151,16 +151,16 @@ export const UpdatePromptModal: React.FC<UpdatePromptModalProps> = ({
           <button
             type="button"
             onClick={onDismiss}
-            className="flex-1 py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 hover:text-white font-medium text-xs transition-colors cursor-pointer text-center"
+            className="flex-1 py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/75 hover:text-white font-medium text-xs transition-colors cursor-pointer text-center"
           >
             Plus tard
           </button>
           <button
             type="button"
             onClick={onInstall}
-            className="flex-1 py-2.5 px-4 rounded-xl bg-white text-neutral-950 font-bold text-xs hover:bg-neutral-200 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm text-center"
+            className="flex-1 py-2.5 px-4 rounded-xl bg-white text-neutral-950 font-semibold text-xs hover:bg-neutral-200 transition-colors flex items-center justify-center gap-2 cursor-pointer text-center"
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Mettre à jour</span>
           </button>
         </div>

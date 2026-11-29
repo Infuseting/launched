@@ -27,8 +27,13 @@ export default function AccountsTab({ state, handlers }: AccountsTabProps) {
   const user = state.discordUser;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-7">
-      <h2 className="text-2xl font-bold tracking-tight">Comptes</h2>
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-xl font-bold tracking-tight">Comptes</h2>
+        <p className="text-white/50 text-xs mt-1">
+          Comptes Minecraft et connexion Discord.
+        </p>
+      </div>
 
       <AccountSwitcher
         accounts={state.allAccounts}
@@ -46,7 +51,7 @@ export default function AccountsTab({ state, handlers }: AccountsTabProps) {
           <DiscordIcon className="h-4 w-5 text-indigo-300" />
           Discord
         </h3>
-        <div className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+        <div className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
           <div className="flex min-w-0 items-center gap-3.5">
             <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-indigo-400/15 text-sm font-semibold text-indigo-200">
               <span aria-hidden="true">
@@ -93,7 +98,7 @@ export default function AccountsTab({ state, handlers }: AccountsTabProps) {
                 ? handlers.handleDiscordLogout()
                 : handlers.handleDiscordLogin())
             }
-            className={`flex min-h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-xs font-medium text-white/60 transition-colors ${user ? 'hover:bg-red-400/10 hover:text-red-300' : 'hover:bg-indigo-400/10 hover:text-indigo-200'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300 disabled:cursor-not-allowed disabled:opacity-40`}
+            className={`flex min-h-9 shrink-0 items-center gap-2 rounded-xl px-3 text-xs font-medium text-white/70 transition-colors cursor-pointer ${user ? 'hover:bg-red-500/15 hover:text-red-300' : 'hover:bg-indigo-500/15 hover:text-indigo-200'} disabled:cursor-not-allowed disabled:opacity-40`}
           >
             {state.discordBusy ? (
               <LoaderCircle

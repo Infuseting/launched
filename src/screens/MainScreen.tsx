@@ -127,7 +127,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({ handlers }) => {
       <div className="absolute inset-0 z-0 pointer-events-none">
         {/* Multi-layered Vignette & Gradients for contrast */}
         <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/40 to-neutral-950/80 z-[2]" />
-        <div className="absolute inset-0 bg-radial-gradient from-transparent via-neutral-950/20 to-neutral-950/70 z-[2]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_25%,rgba(10,10,10,0.75)_100%)] z-[2]" />
 
         {requestedBackground && (
           <motion.img

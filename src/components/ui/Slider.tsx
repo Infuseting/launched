@@ -52,13 +52,10 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
       <div className={`space-y-2.5 ${className}`}>
         {label && (
           <div className="flex justify-between items-center text-xs">
-            <label
-              htmlFor={inputId}
-              className="font-semibold text-white/70 tracking-wide"
-            >
+            <label htmlFor={inputId} className="font-medium text-white/75">
               {label}
             </label>
-            <span className="font-mono text-xs font-bold text-emerald-400 bg-emerald-950/40 border border-emerald-500/20 px-2 py-0.5 rounded-lg tabular-nums">
+            <span className="font-mono text-xs font-semibold text-emerald-400 tabular-nums">
               {displayVal}
             </span>
           </div>
@@ -66,10 +63,10 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
 
         <div className="relative flex items-center h-6 group rounded-full focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-emerald-400">
           {/* Track Background */}
-          <div className="absolute inset-x-0 h-2 bg-neutral-800/90 rounded-full overflow-hidden border border-white/5">
+          <div className="absolute inset-x-0 h-2 bg-neutral-800 rounded-full overflow-hidden border border-white/5">
             {/* Progress Fill */}
             <div
-              className="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 transition-all duration-75"
+              className="h-full bg-emerald-500"
               style={{ width: `${percentage}%` }}
             />
           </div>
@@ -91,7 +88,7 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
 
           {/* Custom Thumb handle */}
           <div
-            className="absolute h-4 w-4 bg-white rounded-full shadow-[0_0_10px_rgba(16,185,129,0.5)] border-2 border-emerald-500 pointer-events-none transform -translate-x-1/2 transition-transform group-hover:scale-125"
+            className="absolute h-4 w-4 bg-white rounded-full shadow border-2 border-emerald-500 pointer-events-none transform -translate-x-1/2"
             style={{ left: `${percentage}%` }}
           />
         </div>

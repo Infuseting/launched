@@ -21,34 +21,36 @@ export const SkinLibraryGrid: React.FC<SkinLibraryGridProps> = ({
 }) => {
   return (
     <div className="space-y-4 pt-4 border-t border-white/10">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <FolderOpen className="w-5 h-5 text-emerald-400" />
-          <h3 className="text-white font-black text-base tracking-tight">
-            Bibliothèque de Skins
+          <FolderOpen className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+          <h3 className="text-white font-semibold text-sm tracking-tight">
+            Bibliothèque de skins
           </h3>
           {library.length > 0 && (
-            <span className="text-white/40 text-xs font-mono bg-white/5 px-2 py-0.5 rounded-md">
-              {library.length} skin{library.length > 1 ? 's' : ''}
+            <span className="text-white/50 text-xs font-mono bg-white/5 px-2 py-0.5 rounded-md border border-white/10">
+              {library.length}
             </span>
           )}
         </div>
-        <span className="text-xs text-white/30">
-          Survolez un skin pour l'essayer en direct dans le viewer 3D
+        <span className="text-xs text-white/40">
+          Survolez un skin pour l&apos;essayer en direct
         </span>
       </div>
 
       {library.length === 0 ? (
-        <div className="text-center py-12 text-white/30 text-xs rounded-3xl border border-dashed border-white/10 p-8 space-y-2">
-          <ImageIcon className="w-8 h-8 mx-auto opacity-30 mb-1" />
-          <p className="font-semibold">Votre bibliothèque est vide.</p>
-          <p className="text-[11px] text-white/20">
-            Importez un skin PNG ci-dessus pour le sauvegarder et le réutiliser
-            à tout moment.
+        <div className="text-center py-10 text-white/45 text-xs rounded-2xl border border-dashed border-white/10 p-6 space-y-1.5">
+          <ImageIcon
+            className="w-7 h-7 mx-auto opacity-35"
+            aria-hidden="true"
+          />
+          <p className="font-semibold text-white/70">Aucun skin enregistré</p>
+          <p className="text-[11px] text-white/40">
+            Importez un PNG ci-dessus pour l&apos;ajouter à votre bibliothèque.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-3.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3.5">
           <AnimatePresence mode="popLayout">
             {library.map((skin) => (
               <SkinCard

@@ -57,28 +57,30 @@ export const ModalShell: React.FC<ModalShellProps> = ({
           role={role}
           aria-modal="true"
           aria-labelledby={titleId}
-          initial={{ opacity: 0, scale: 0.96, y: 10 }}
+          initial={{ opacity: 0, scale: 0.97, y: 8 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: 10 }}
-          transition={{ type: 'spring', duration: 0.35, bounce: 0.05 }}
-          className={`relative z-10 w-full ${maxWidthClass} bg-neutral-900/95 border border-white/10 rounded-2xl p-6 shadow-[0_20px_50px_rgba(0,0,0,0.7)] text-white overflow-hidden space-y-5`}
+          exit={{ opacity: 0, scale: 0.97, y: 8 }}
+          transition={{ duration: 0.18, ease: 'easeOut' }}
+          className={`relative z-10 w-full ${maxWidthClass} bg-neutral-900 border border-white/10 rounded-2xl p-6 shadow-2xl text-white overflow-hidden space-y-5`}
         >
           <div className="flex items-start justify-between gap-4">
-            <div className="flex items-center gap-3.5">
+            <div className="flex items-center gap-3.5 min-w-0">
               <div
                 className={`w-10 h-10 rounded-xl border flex items-center justify-center flex-shrink-0 ${iconClassName}`}
               >
                 {icon}
               </div>
-              <div>
+              <div className="min-w-0">
                 <h3
                   id={titleId}
-                  className="font-semibold text-sm tracking-tight text-white"
+                  className="font-semibold text-sm tracking-tight text-white truncate"
                 >
                   {title}
                 </h3>
                 {subtitle && (
-                  <div className="text-white/50 text-xs mt-0.5">{subtitle}</div>
+                  <div className="text-white/50 text-xs mt-0.5 truncate">
+                    {subtitle}
+                  </div>
                 )}
               </div>
             </div>
@@ -88,7 +90,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
                 aria-label="Fermer"
                 title="Fermer"
                 onClick={onClose}
-                className="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 text-white/40 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 shrink-0 rounded-lg bg-white/5 hover:bg-white/10 text-white/50 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
