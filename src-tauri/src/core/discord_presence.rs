@@ -79,8 +79,25 @@ struct Button {
     url: String,
 }
 
+#[derive(Clone, Debug)]
+pub(crate) struct PresenceContext<'a> {
+    pub player: &'a str,
+    pub uuid: &'a str,
+    pub session: &'a str,
+    pub minecraft: &'a str,
+}
+
+fn has_authority_braces(url: &str) -> bool {
+    let Some((_, rest)) = url.split_once("://") else {
+        return false;
+    };
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or(rest);
+    authority.contains('{') || authority.contains('}')
+}
+
 fn valid_url(url: &str) -> bool {
     url.len() <= 256
+        && !has_authority_braces(url)
         && reqwest::Url::parse(url).is_ok_and(|parsed| {
             matches!(parsed.scheme(), "http" | "https")
                 && parsed.username().is_empty()
@@ -90,6 +107,134 @@ fn valid_url(url: &str) -> bool {
 }
 
 impl DiscordPresence {
+    /// Substitute player and session template variables in a custom presence
+    /// and re-apply Discord length/URL invariants after expansion.
+    pub(crate) fn with_variables(mut self, ctx: &PresenceContext<'_>) -> Self {
+        let player = sanitize_single_line(ctx.player);
+        let uuid_simple = uuid::Uuid::parse_str(ctx.uuid)
+            .map(|parsed| parsed.simple().to_string())
+            .unwrap_or_else(|_| sanitize_single_line(ctx.uuid));
+        let avatar = minecraft_avatar(ctx.uuid).unwrap_or_else(|| {
+            format!(
+                "https://mc-heads.net/avatar/{}/64.png",
+                percent_encode_component(&player)
+            )
+        });
+        let session = sanitize_single_line(ctx.session);
+        let minecraft = sanitize_single_line(ctx.minecraft);
+
+        let resolve_text_opt = |value: Option<String>, max_utf16: usize, min_utf16: usize| {
+            value.and_then(|template| {
+                let expanded = replace_variables(
+                    &template,
+                    &[
+                        ("{player}", &player),
+                        ("{uuid}", &uuid_simple),
+                        ("{avatar}", &avatar),
+                        ("{session}", &session),
+                        ("{minecraft}", &minecraft),
+                    ],
+                );
+                let cleaned = sanitize_single_line(&expanded);
+                let truncated = truncate_utf16(&cleaned, max_utf16);
+                (truncated.encode_utf16().count() >= min_utf16).then_some(truncated)
+            })
+        };
+
+        let player_url = percent_encode_component(&player);
+        let uuid_url = percent_encode_component(&uuid_simple);
+        let session_url = percent_encode_component(&session);
+        let minecraft_url = percent_encode_component(&minecraft);
+
+        let resolve_url_opt = |value: Option<String>| {
+            value.and_then(|template| {
+                let expanded = replace_variables(
+                    &template,
+                    &[
+                        ("{player}", &player_url),
+                        ("{uuid}", &uuid_url),
+                        ("{session}", &session_url),
+                        ("{minecraft}", &minecraft_url),
+                    ],
+                );
+                valid_url(&expanded).then_some(expanded)
+            })
+        };
+
+        let resolve_image_opt = |value: Option<String>| {
+            value.and_then(|image| {
+                if image == "{avatar}" {
+                    Some(avatar.clone())
+                } else if image
+                    .bytes()
+                    .all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, b'-' | b'_'))
+                {
+                    (!image.is_empty()).then_some(image)
+                } else {
+                    resolve_url_opt(Some(image))
+                }
+            })
+        };
+
+        self.activity.name = resolve_text_opt(self.activity.name.take(), 128, 2);
+        self.activity.details = resolve_text_opt(self.activity.details.take(), 128, 2);
+        self.activity.details_url = if self.activity.details.is_some() {
+            resolve_url_opt(self.activity.details_url.take())
+        } else {
+            None
+        };
+        self.activity.state = resolve_text_opt(self.activity.state.take(), 128, 2);
+        self.activity.state_url = if self.activity.state.is_some() {
+            resolve_url_opt(self.activity.state_url.take())
+        } else {
+            None
+        };
+        if matches!(self.activity.status_display_type, Some(1)) && self.activity.state.is_none() {
+            self.activity.status_display_type = None;
+        }
+        if matches!(self.activity.status_display_type, Some(2)) && self.activity.details.is_none() {
+            self.activity.status_display_type = None;
+        }
+
+        if let Some(mut assets) = self.activity.assets.take() {
+            assets.large_image = resolve_image_opt(assets.large_image.take());
+            if assets.large_image.is_some() {
+                assets.large_text = resolve_text_opt(assets.large_text.take(), 128, 2);
+                assets.large_url = resolve_url_opt(assets.large_url.take());
+            } else {
+                assets.large_text = None;
+                assets.large_url = None;
+            }
+            assets.small_image = resolve_image_opt(assets.small_image.take());
+            if assets.small_image.is_some() {
+                assets.small_text = resolve_text_opt(assets.small_text.take(), 128, 2);
+                assets.small_url = resolve_url_opt(assets.small_url.take());
+            } else {
+                assets.small_text = None;
+                assets.small_url = None;
+            }
+            if assets.large_image.is_some() || assets.small_image.is_some() {
+                self.activity.assets = Some(assets);
+            }
+        }
+
+        if let Some(buttons) = self.activity.buttons.take() {
+            let resolved: Vec<Button> = buttons
+                .into_iter()
+                .filter_map(|button| {
+                    let label = resolve_text_opt(Some(button.label), 32, 1)?;
+                    let url = resolve_url_opt(Some(button.url))?;
+                    Some(Button { label, url })
+                })
+                .collect();
+            if !resolved.is_empty() {
+                self.activity.buttons = Some(resolved);
+            }
+        }
+
+        self
+    }
+
     /// Add a public launch link without replacing explicitly configured buttons.
     /// The URL identifies the session; the receiver must still pass access checks.
     pub(crate) fn with_session_button(mut self, slug: Option<&str>, site: &reqwest::Url) -> Self {
@@ -171,9 +316,10 @@ impl DiscordPresence {
                     .into_iter()
                     .map(|image| {
                         image.as_deref().filter(|value| {
-                            !value
-                                .bytes()
-                                .all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, b'-' | b'_'))
+                            *value != "{avatar}"
+                                && !value
+                                    .bytes()
+                                    .all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, b'-' | b'_'))
                         })
                     }),
             );
@@ -203,22 +349,61 @@ impl DiscordPresence {
     }
 }
 
-fn session_details(name: &str) -> String {
-    let name: String = name
-        .chars()
+fn sanitize_single_line(text: &str) -> String {
+    text.chars()
         .filter(|ch| !ch.is_control() || ch.is_whitespace())
-        .collect();
-    let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
-    if name.is_empty() {
-        return "En jeu".into();
-    }
-    format!("Sur {name}")
-        .chars()
-        .scan(128usize, |remaining, ch| {
+        .collect::<String>()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn truncate_utf16(text: &str, max_units: usize) -> String {
+    text.chars()
+        .scan(max_units, |remaining, ch| {
             *remaining = remaining.checked_sub(ch.len_utf16())?;
             Some(ch)
         })
         .collect()
+}
+
+fn replace_variables(input: &str, vars: &[(&str, &str)]) -> String {
+    let mut output = String::with_capacity(input.len());
+    let mut rest = input;
+    while let Some(pos) = rest.find('{') {
+        output.push_str(&rest[..pos]);
+        rest = &rest[pos..];
+        if let Some((token, value)) = vars.iter().find(|(token, _)| rest.starts_with(token)) {
+            output.push_str(value);
+            rest = &rest[token.len()..];
+        } else {
+            output.push('{');
+            rest = &rest[1..];
+        }
+    }
+    output.push_str(rest);
+    output
+}
+
+fn percent_encode_component(value: &str) -> String {
+    let mut encoded = String::with_capacity(value.len());
+    for byte in value.bytes() {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~') {
+            encoded.push(byte as char);
+        } else {
+            use std::fmt::Write as _;
+            let _ = write!(encoded, "%{byte:02X}");
+        }
+    }
+    encoded
+}
+
+fn session_details(name: &str) -> String {
+    let name = sanitize_single_line(name);
+    if name.is_empty() {
+        return "En jeu".into();
+    }
+    truncate_utf16(&format!("Sur {name}"), 128)
 }
 
 fn minecraft_avatar(account_uuid: &str) -> Option<String> {
@@ -578,5 +763,130 @@ mod tests {
             activity["details"].as_str().unwrap().encode_utf16().count(),
             128
         );
+    }
+
+    #[test]
+    fn custom_presence_expands_player_and_session_variables_safely() {
+        let raw = json!({
+            "applicationId": "1552256142317453423",
+            "showElapsed": true,
+            "activity": {
+                "type": 0,
+                "status_display_type": 2,
+                "name": "{session} ({minecraft})",
+                "details": "Joue en tant que {player}",
+                "details_url": "https://example.com/players/{player}?u={uuid}",
+                "state": "Session {session}",
+                "assets": {
+                    "large_image": "https://mc-heads.net/avatar/{player}/128.png",
+                    "large_text": "Skin de {player}",
+                    "large_url": "https://namemc.com/profile/{uuid}",
+                    "small_image": "{avatar}",
+                    "small_text": "{player}"
+                },
+                "buttons": [
+                    {
+                        "label": "Profil de {player}",
+                        "url": "https://example.com/sessions/{session}/{player}"
+                    }
+                ]
+            }
+        });
+        let parsed: DiscordPresence = serde_json::from_value(raw).unwrap();
+        assert!(parsed.is_valid());
+
+        let resolved = parsed.with_variables(&PresenceContext {
+            player: "Notch",
+            uuid: "069a79f4-44e9-4726-a5be-fca90e38aaf5",
+            session: "MineRP {player} 2",
+            minecraft: "1.20.1",
+        });
+        assert!(resolved.is_valid());
+        let activity = resolved.payload(100);
+        assert_eq!(activity["name"], "MineRP {player} 2 (1.20.1)");
+        assert_eq!(activity["details"], "Joue en tant que Notch");
+        assert_eq!(
+            activity["details_url"],
+            "https://example.com/players/Notch?u=069a79f444e94726a5befca90e38aaf5"
+        );
+        assert_eq!(activity["state"], "Session MineRP {player} 2");
+        assert_eq!(
+            activity["assets"]["large_image"],
+            "https://mc-heads.net/avatar/Notch/128.png"
+        );
+        assert_eq!(activity["assets"]["large_text"], "Skin de Notch");
+        assert_eq!(
+            activity["assets"]["large_url"],
+            "https://namemc.com/profile/069a79f444e94726a5befca90e38aaf5"
+        );
+        assert_eq!(
+            activity["assets"]["small_image"],
+            "https://mc-heads.net/avatar/069a79f444e94726a5befca90e38aaf5/64.png"
+        );
+        assert_eq!(activity["assets"]["small_text"], "Notch");
+        assert_eq!(activity["buttons"][0]["label"], "Profil de Notch");
+        assert_eq!(
+            activity["buttons"][0]["url"],
+            "https://example.com/sessions/MineRP%20%7Bplayer%7D%202/Notch"
+        );
+    }
+
+    #[test]
+    fn custom_presence_handles_crack_fallback_and_short_or_long_values() {
+        let raw = json!({
+            "applicationId": "1552256142317453423",
+            "showElapsed": true,
+            "activity": {
+                "type": 0,
+                "status_display_type": 2,
+                "details": "{player}",
+                "details_url": "https://example.com/u/{player}",
+                "state": "Sur {session}",
+                "assets": {
+                    "small_image": "{avatar}",
+                    "small_text": "Joueur {player}"
+                },
+                "buttons": [
+                    {
+                        "label": "Voir le profil complet de {session}",
+                        "url": "https://example.com/s/{session}"
+                    }
+                ]
+            }
+        });
+        let parsed: DiscordPresence = serde_json::from_value(raw).unwrap();
+        let long_session = "A".repeat(140);
+        let resolved = parsed.with_variables(&PresenceContext {
+            player: "X",
+            uuid: "00000000-0000-0000-0000-000000000000",
+            session: &long_session,
+            minecraft: "1.21.4",
+        });
+        assert!(resolved.is_valid());
+        let activity = resolved.payload(100);
+        assert!(activity.get("details").is_none());
+        assert!(activity.get("details_url").is_none());
+        assert!(activity.get("status_display_type").is_none());
+        assert_eq!(activity["state"].as_str().unwrap().encode_utf16().count(), 128);
+        assert_eq!(
+            activity["assets"]["small_image"],
+            "https://mc-heads.net/avatar/X/64.png"
+        );
+        assert_eq!(activity["assets"]["small_text"], "Joueur X");
+        assert_eq!(
+            activity["buttons"][0]["label"]
+                .as_str()
+                .unwrap()
+                .encode_utf16()
+                .count(),
+            32
+        );
+    }
+
+    #[test]
+    fn authority_braces_are_rejected_in_presence_urls() {
+        assert!(!valid_url("https://{player}.example.com/skin.png"));
+        assert!(!valid_url("https://{player}@example.com/skin.png"));
+        assert!(valid_url("https://mc-heads.net/avatar/{player}/64.png"));
     }
 }

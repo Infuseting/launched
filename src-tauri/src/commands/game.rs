@@ -1,7 +1,7 @@
 use super::auth::get_valid_active_account;
 use super::session::authorized_session;
 use crate::auth::AuthResponse;
-use crate::core::discord_presence::DiscordPresence;
+use crate::core::discord_presence::{DiscordPresence, PresenceContext};
 use crate::core::install::assets::AssetManager;
 use crate::core::install::InstallService;
 use crate::core::launch::args::LaunchArguments;
@@ -263,6 +263,14 @@ pub async fn launch_game(
 
     let presence = session
         .discord_presence
+        .map(|custom| {
+            custom.with_variables(&PresenceContext {
+                player: &auth.name,
+                uuid: &auth.uuid,
+                session: &session.name,
+                minecraft: &session.minecraft,
+            })
+        })
         .unwrap_or_else(|| DiscordPresence::launched(Some(&session.name), Some(&auth.uuid)))
         .with_session_button(session.slug.as_deref(), &crate::auth::discord::site_url()?);
     launch_service.launch(args, show_logs, &app_handle, &presence)

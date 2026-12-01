@@ -1,0 +1,199 @@
+.burstLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 40;
+}
+
+.burstParticle {
+  position: absolute;
+  left: 50%;
+  top: 20%;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: seasonalBurst 880ms cubic-bezier(0.22, 1, 0.36, 1)
+    var(--delay, 0ms) both;
+}
+
+.ambientFlake {
+  position: absolute;
+  border-radius: 9999px;
+  background: rgba(224, 242, 254, 0.45);
+  animation: snowFallDrift var(--dur, 12s) linear var(--delay, 0s) infinite;
+}
+
+.soulSpeck {
+  position: absolute;
+  border-radius: 9999px;
+  animation: soulRise var(--dur, 9s) ease-in-out var(--delay, 0s) infinite;
+}
+
+.valentineSparkle {
+  position: absolute;
+  animation: sparklePulse var(--dur, 4.5s) ease-in-out var(--delay, 0s) infinite;
+}
+
+.easterFirefly {
+  position: absolute;
+  border-radius: 9999px;
+  animation: fireflyFloat var(--dur, 7.5s) ease-in-out var(--delay, 0s) infinite;
+}
+
+.eyesBlink {
+  transform-origin: center;
+  animation: eyesBlinkLoop 6.8s ease-in-out infinite;
+}
+
+.eyesBlinkNow {
+  transform-origin: center;
+  animation: eyesQuickBlink 240ms ease-in-out both;
+}
+
+.frostShimmer {
+  box-shadow:
+    0 0 18px rgba(186, 230, 253, 0.25),
+    inset 0 0 12px rgba(224, 242, 254, 0.16) !important;
+  border-color: rgba(186, 230, 253, 0.55) !important;
+}
+
+.eerieGlow {
+  box-shadow:
+    0 0 26px rgba(168, 85, 247, 0.32),
+    0 0 14px rgba(16, 185, 129, 0.28) !important;
+  border-color: rgba(192, 132, 252, 0.5) !important;
+}
+
+.eggTrigger {
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.eggTrigger:hover {
+  transform: translateY(-2px) rotate(-6deg);
+}
+
+.eggPop {
+  animation: eggHop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes seasonalBurst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.55) rotate(0deg);
+  }
+  20% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx, 0px)), var(--dy, -28px))
+      scale(var(--sc, 1)) rotate(var(--rot, 0deg));
+  }
+}
+
+@keyframes snowFallDrift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -8vh, 0);
+  }
+  15%,
+  80% {
+    opacity: var(--op, 0.26);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift, 18px), 88vh, 0);
+  }
+}
+
+@keyframes soulRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.75);
+  }
+  25%,
+  70% {
+    opacity: 0.42;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift, 10px), -140px, 0) scale(1.1);
+  }
+}
+
+@keyframes sparklePulse {
+  0%,
+  100% {
+    opacity: 0.14;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes fireflyFloat {
+  0%,
+  100% {
+    opacity: 0.18;
+    transform: translate3d(0, 0, 0) scale(0.85);
+  }
+  50% {
+    opacity: 0.52;
+    transform: translate3d(var(--drift, 14px), -18px, 0) scale(1.15);
+  }
+}
+
+@keyframes eyesBlinkLoop {
+  0%,
+  44%,
+  48%,
+  92%,
+  96%,
+  100% {
+    transform: scaleY(1);
+  }
+  46%,
+  94% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes eyesQuickBlink {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes eggHop {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  30% {
+    transform: translateY(-6px) scale(0.92, 1.1);
+  }
+  65% {
+    transform: translateY(1px) scale(1.08, 0.92);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .burstParticle,
+  .ambientFlake,
+  .soulSpeck,
+  .valentineSparkle,
+  .easterFirefly,
+  .eyesBlink,
+  .eyesBlinkNow,
+  .eggPop {
+    animation: none !important;
+  }
+}

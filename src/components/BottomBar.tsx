@@ -2,7 +2,16 @@ import React, { useState } from 'react';
 import { useLauncherSelector } from '../state';
 import { useSessions } from '../hooks/useSessions';
 import { useSyncProgress } from '../hooks/useSyncProgress';
+import { useLogoSeason } from '../hooks/useLogoSeason';
+import { useSeasonalBurst } from '../hooks/useSeasonalBurst';
 import { motion, AnimatePresence } from 'framer-motion';
+import {
+  FrostCornerSvg,
+  SeasonalBurstLayer,
+  SeasonalEasterEgg,
+  SnowflakeSvg,
+} from './seasonal/SeasonalAccents';
+import seasonalStyles from './seasonal/seasonal.module.css';
 import {
   Play,
   ChevronUp,
@@ -34,8 +43,11 @@ export const BottomBar: React.FC<BottomBarProps> = ({
     !isSyncing && !!session && !sessionsLoading && !sessionLinkError;
   const serverStatus = useLauncherSelector((s) => s.serverStatus);
   const mojangStatus = useLauncherSelector((s) => s.mojangStatus);
+  const season = useLogoSeason();
+  const { bursts, trigger } = useSeasonalBurst(season);
   const [showStatusPopover, setShowStatusPopover] = useState(false);
   const [showSyncTooltip, setShowSyncTooltip] = useState(false);
+  const [playHovered, setPlayHovered] = useState(false);
 
   const playersOnline = serverStatus?.players?.online ?? 0;
   const playersMax = serverStatus?.players?.max ?? 0;
@@ -130,8 +142,9 @@ export const BottomBar: React.FC<BottomBarProps> = ({
           onFocus={() => setShowStatusPopover(true)}
           onBlur={() => setShowStatusPopover(false)}
           onClick={onServerSelectClick}
-          className="group flex items-center gap-3 px-5 py-2 rounded-2xl bg-neutral-900/70 hover:bg-neutral-800/85 border border-white/10 hover:border-white/20 backdrop-blur-xl transition-colors duration-150 cursor-pointer shadow-lg"
+          className="group relative overflow-hidden flex items-center gap-3 px-5 py-2 rounded-2xl bg-neutral-900/70 hover:bg-neutral-800/85 border border-white/10 hover:border-white/20 backdrop-blur-xl transition-colors duration-150 cursor-pointer shadow-lg"
         >
+          {season === 'winter' && <FrostCornerSvg />}
           <div className="flex items-center gap-2">
             <div
               className={`w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-red-400'}`}
@@ -152,14 +165,36 @@ export const BottomBar: React.FC<BottomBarProps> = ({
             />
           </div>
         </button>
+        {season === 'winter' && (
+          <SnowflakeSvg
+            color="#bae6fd"
+            className="pointer-events-none absolute -top-1.5 left-3 z-10 w-3 h-3 opacity-80 drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]"
+          />
+        )}
+        {season === 'easter' && (
+          <SeasonalEasterEgg
+            variant="lavender"
+            className="absolute -top-2.5 -right-2 z-20"
+          />
+        )}
       </div>
 
       {/* Hero Play & Sync Button Container */}
       <div
         className="relative w-full max-w-[360px]"
-        onMouseEnter={() => isSyncing && setShowSyncTooltip(true)}
-        onMouseLeave={() => setShowSyncTooltip(false)}
+        onMouseEnter={() => {
+          if (isSyncing) setShowSyncTooltip(true);
+          setPlayHovered(true);
+          if (season === 'winter') trigger('winter', 'bottom-play-hover', 3);
+          if (season === 'valentine')
+            trigger('valentine', 'bottom-play-hover', 4);
+        }}
+        onMouseLeave={() => {
+          setShowSyncTooltip(false);
+          setPlayHovered(false);
+        }}
       >
+        <SeasonalBurstLayer bursts={bursts} />
         <AnimatePresence>
           {isSyncing && showSyncTooltip && (
             <motion.div
@@ -203,7 +238,12 @@ export const BottomBar: React.FC<BottomBarProps> = ({
 
         <button
           type="button"
-          onClick={onPlayClick}
+          onClick={() => {
+            if (season === 'valentine') {
+              trigger('valentine', 'bottom-play-click', 4);
+            }
+            onPlayClick();
+          }}
           disabled={!canPlay}
           className={`
             relative overflow-hidden
@@ -214,6 +254,12 @@ export const BottomBar: React.FC<BottomBarProps> = ({
               isSyncing
                 ? 'bg-neutral-900/95 border border-white/10 shadow-xl cursor-default'
                 : 'bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-black border border-emerald-400/50 shadow-xl disabled:opacity-50'
+            }
+            ${season === 'winter' && playHovered ? seasonalStyles.frostShimmer : ''}
+            ${
+              season === 'halloween' && (playHovered || isSyncing)
+                ? seasonalStyles.eerieGlow
+                : ''
             }
           `}
         >

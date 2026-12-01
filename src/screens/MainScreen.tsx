@@ -1,10 +1,12 @@
 import React from 'react';
 import { useSessions } from '../hooks/useSessions';
 import { useSyncProgress } from '../hooks/useSyncProgress';
+import { useLogoSeason } from '../hooks/useLogoSeason';
 import type { AppHandlers } from '../types';
 import TopBar from '../components/TopBar';
 import BottomBar from '../components/BottomBar';
 import SocialLinks from '../components/SocialLinks';
+import SeasonalAmbient from '../components/seasonal/SeasonalAmbient';
 import { motion } from 'framer-motion';
 import { LoaderCircle } from 'lucide-react';
 import defaultBackground from '../assets/default-bg.jpg';
@@ -22,6 +24,29 @@ interface MainScreenProps {
 export const MainScreen: React.FC<MainScreenProps> = ({ handlers }) => {
   const { activeSession: session, sessionsLoading } = useSessions();
   const { isSyncing } = useSyncProgress();
+  const season = useLogoSeason();
+  const [eyesBlinking, setEyesBlinking] = React.useState(false);
+  const blinkTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (blinkTimerRef.current !== null) {
+        window.clearTimeout(blinkTimerRef.current);
+      }
+    };
+  }, []);
+
+  const triggerEyeBlink = React.useCallback(() => {
+    if (season !== 'halloween') return;
+    setEyesBlinking(true);
+    if (blinkTimerRef.current !== null) {
+      window.clearTimeout(blinkTimerRef.current);
+    }
+    blinkTimerRef.current = window.setTimeout(() => {
+      setEyesBlinking(false);
+      blinkTimerRef.current = null;
+    }, 260);
+  }, [season]);
 
   const backgroundSource = session?.assetsData?.background;
   const waitingForAssets =
@@ -168,6 +193,9 @@ export const MainScreen: React.FC<MainScreenProps> = ({ handlers }) => {
         )}
       </div>
 
+      {/* Seasonal ambient layer behind UI & monumental title */}
+      <SeasonalAmbient eyesBlinking={eyesBlinking} />
+
       {/* Main UI Layers */}
       <div className="relative z-10 w-full h-full flex flex-col justify-between">
         <TopBar
@@ -201,7 +229,15 @@ export const MainScreen: React.FC<MainScreenProps> = ({ handlers }) => {
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.8, ease: 'easeOut' }}
-              className="text-[14vw] font-black text-white/50 tracking-tighter leading-none select-none drop-shadow-[0_25px_60px_rgba(0,0,0,0.8)] text-center"
+              onMouseEnter={
+                season === 'halloween' ? triggerEyeBlink : undefined
+              }
+              onClick={season === 'halloween' ? triggerEyeBlink : undefined}
+              className={`text-[14vw] font-black text-white/50 tracking-tighter leading-none select-none drop-shadow-[0_25px_60px_rgba(0,0,0,0.8)] text-center ${
+                season === 'halloween'
+                  ? 'pointer-events-auto cursor-default'
+                  : ''
+              }`}
             >
               LAUNCHED
             </motion.h1>
