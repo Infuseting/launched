@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs><linearGradient id="heart" x1="60" y1="0" x2="60" y2="120" gradientUnits="userSpaceOnUse"><stop stop-color="#ff88a8"/><stop offset="1" stop-color="#db3265"/></linearGradient></defs>
+  <g transform="translate(34 103) rotate(-13 58 45)">
+    <path d="M58 93 13 51C-14 23 20-12 45 12l13 13 13-13c25-24 59 11 32 39Z" fill="url(#heart)" stroke="#ffd4df" stroke-width="4"/>
+    <path d="M16 28c2-9 11-13 19-9" stroke="#fff0f4" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(406 258) scale(.71) rotate(13 58 45)">
+    <path d="M58 93 13 51C-14 23 20-12 45 12l13 13 13-13c25-24 59 11 32 39Z" fill="url(#heart)" stroke="#ffd4df" stroke-width="4"/>
+    <path d="M16 28c2-9 11-13 19-9" stroke="#fff0f4" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <path d="m384 53 6 13 14 2-11 10 3 14-12-7-13 7 3-14-11-10 15-2Z" fill="#ffb9cf"/>
+  <path d="m156 421 4 11 12 2-9 8 2 11-9-5-10 5 2-11-8-8 11-2Z" fill="#ffb9cf"/>
+  <circle cx="73" cy="226" r="5" fill="#fbc9db"/><circle cx="440" cy="217" r="5" fill="#fbc9db"/>
+</svg>

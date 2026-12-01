@@ -110,6 +110,7 @@ pub fn run() {
                 log::info!("App data dir: {}", app_dir.display());
             }
             log::info!("Latest log file: {}", latest_log_path.display());
+            core::seasonal_icon::start(app.handle());
 
             let handle = app.handle().clone();
             app.deep_link().on_open_url(move |event| {

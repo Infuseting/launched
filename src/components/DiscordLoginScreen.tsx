@@ -1,6 +1,7 @@
 import { LoaderCircle } from 'lucide-react';
 import type { AppHandlers, LauncherStateModel } from '../types';
 import DiscordIcon from './DiscordIcon';
+import SeasonalLogo from './SeasonalLogo';
 
 export default function DiscordLoginScreen({
   state,
@@ -14,13 +15,7 @@ export default function DiscordLoginScreen({
   return (
     <div className="flex h-full min-h-0 items-center justify-center overflow-hidden bg-neutral-950 px-6 py-4 text-white">
       <div className="w-full max-w-sm text-center">
-        <img
-          src="/icon.png"
-          alt=""
-          width={64}
-          height={64}
-          className="mx-auto mb-6 size-16 [@media(max-height:480px)]:mb-4"
-        />
+        <SeasonalLogo className="mx-auto mb-6 size-16 [@media(max-height:480px)]:mb-4" />
         <h1 className="text-2xl font-bold tracking-tight">
           Bienvenue sur Launched
         </h1>

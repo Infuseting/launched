@@ -31,6 +31,32 @@ sessions sont préchargées en arrière-plan. Les opérations locales de démarr
 sont parallélisées et la police Inter est embarquée pour éviter une dépendance
 à Google Fonts lors du premier affichage.
 
+Le logo et les icônes suivent un calendrier annuel : hiver en décembre,
+Halloween en octobre, Pâques en avril, anniversaire le 28 juin et Saint-Valentin
+le 14 février. Le calendrier local est revérifié chaque minute ; l'icône de la
+fenêtre et de la barre des tâches revient automatiquement à la version normale
+hors de ces dates. Sous Windows, les raccourcis existants vers cet exécutable
+(bureau, menu Démarrer, barre des tâches) suivent aussi ce calendrier à l'ouverture
+et au changement de thème. Aucun service ni tâche planifiée n'est installé : un
+raccourci d'application fermée change à sa prochaine ouverture.
+
+L'icône intégrée au fichier `.exe` correspond au thème de sa compilation et reste
+fixe jusqu'à sa prochaine mise à jour. Pour une compilation reproductible, définir
+`LAUNCHED_BUILD_SEASON` à `normal`, `winter`, `halloween`, `easter`, `birthday` ou
+`valentine`. Sans cette variable, la date locale choisit le thème. Le workflow
+GitHub Actions détermine le mois et le jour dans le fuseau `Europe/Paris`, puis
+sélectionne aussi `src-tauri/tauri.<theme>.conf.json` pour le paquet Windows quand
+le thème est saisonnier. Les autres plateformes conservent leurs icônes de paquet
+habituelles. Cela ne déclenche aucune release planifiée.
+
+Les décorations originales sont dans `public/seasonal/*.svg`. Pour régénérer les
+PNG, les ICO multi-résolutions et les pixels natifs à partir de la fusée originale,
+exécuter `node scripts/generate-seasonal-assets.mjs` avec les dépendances du site
+voisin installées (Sharp fourni par Next.js). Les ressources du site sont copiées
+en même temps. Les releases utilisent les ressources déjà générées du dépôt.
+En développement, `?season=normal|winter|halloween|easter|birthday|valentine`
+permet de prévisualiser une variante dans l'interface (une valeur à la fois).
+
 Pour construire l'interface : `npm run build`. Pour créer les paquets natifs :
 `npm run tauri build` (la signature de publication demande les secrets configurés
 dans le workflow de release).

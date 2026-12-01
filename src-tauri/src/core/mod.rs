@@ -5,6 +5,7 @@ pub mod launch;
 pub mod logger;
 pub mod maven;
 pub mod optional_files;
+pub(crate) mod seasonal_icon;
 pub mod session;
 pub mod settings;
 pub mod skin;

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="hat" x1="270" y1="20" x2="364" y2="146" gradientUnits="userSpaceOnUse"><stop stop-color="#8050bb"/><stop offset="1" stop-color="#26133f"/></linearGradient>
+    <linearGradient id="pumpkin" x1="58" y1="318" x2="134" y2="387" gradientUnits="userSpaceOnUse"><stop stop-color="#ffb34e"/><stop offset="1" stop-color="#e76512"/></linearGradient>
+  </defs>
+  <path d="M279 115c12-37 25-66 23-98 31 17 45 16 70 13-16 13-22 26-18 46l22 57Z" fill="url(#hat)" stroke="#b791df" stroke-width="3"/>
+  <path d="M283 98c28-5 57 1 82 13l9 23c-33-14-61-19-98-14Z" fill="#ed8a24"/>
+  <path d="m322 104 24 6-5 20-24-6Z" fill="#321b47" stroke="#ffcf62" stroke-width="5"/>
+  <path d="M256 115c29-9 85-4 126 21 17 10 29 27 17 31-16 6-35-9-67-18-32-10-60-8-80-9-26-1-22-17 4-25Z" fill="#40215d" stroke="#a77bd2" stroke-width="3"/>
+  <path d="m313 43 2 10 10 2-10 3-2 10-3-10-10-3 10-2Z" fill="#ffcf62"/>
+  <path d="M95 325c-3-14 3-21 12-24" stroke="#6c9e50" stroke-width="10" stroke-linecap="round"/>
+  <path d="M94 327c-34-18-58 6-53 34 3 28 27 37 53 30 31 10 57-5 56-34-1-26-28-44-56-30Z" fill="url(#pumpkin)" stroke="#ffd185" stroke-width="3"/>
+  <path d="M94 329c-16 12-20 41-9 58m18-56c17 15 18 37 7 56" stroke="#c95816" stroke-width="3" opacity=".55"/>
+  <path d="m64 349 18-3-8 15Zm47-2 19 6-14 9ZM71 371l10-6 10 8 11-7 11 8 13-5c-10 18-42 22-55 2Z" fill="#41213d"/>
+</svg>

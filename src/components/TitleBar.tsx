@@ -1,4 +1,5 @@
 import React from 'react';
+import SeasonalLogo from './SeasonalLogo';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 
 interface TitleBarProps {
@@ -49,13 +50,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
         data-tauri-drag-region
         className="flex items-center gap-2.5 px-3 h-full pointer-events-auto"
       >
-        <img
-          src="/icon.png"
-          alt=""
-          width={20}
-          height={20}
-          className="size-5 object-contain pointer-events-none"
-        />
+        <SeasonalLogo className="size-5 pointer-events-none" />
         <span
           data-tauri-drag-region
           className="text-[11px] font-black uppercase tracking-[0.18em] text-white/50 hover:text-white/80 transition-colors"
