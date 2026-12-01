@@ -317,9 +317,9 @@ impl DiscordPresence {
                     .map(|image| {
                         image.as_deref().filter(|value| {
                             *value != "{avatar}"
-                                && !value
-                                    .bytes()
-                                    .all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, b'-' | b'_'))
+                                && !value.bytes().all(|ch| {
+                                    ch.is_ascii_alphanumeric() || matches!(ch, b'-' | b'_')
+                                })
                         })
                     }),
             );
@@ -867,7 +867,10 @@ mod tests {
         assert!(activity.get("details").is_none());
         assert!(activity.get("details_url").is_none());
         assert!(activity.get("status_display_type").is_none());
-        assert_eq!(activity["state"].as_str().unwrap().encode_utf16().count(), 128);
+        assert_eq!(
+            activity["state"].as_str().unwrap().encode_utf16().count(),
+            128
+        );
         assert_eq!(
             activity["assets"]["small_image"],
             "https://mc-heads.net/avatar/X/64.png"
