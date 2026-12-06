@@ -1,6 +1,6 @@
 import React from 'react';
 import { AlertTriangle, Info, ShieldAlert } from 'lucide-react';
-import { useModalFocus } from '../hooks/useModalFocus';
+import { useCaptureEscape, useModalFocus } from '../hooks/useModalFocus';
 import type { NoticeDialogState } from '../types';
 import ModalShell from './ModalShell';
 
@@ -15,6 +15,7 @@ export const NoticeModal: React.FC<NoticeModalProps> = ({
 }) => {
   const isOpen = dialog !== null;
   const dialogRef = useModalFocus(isOpen, 70);
+  useCaptureEscape(isOpen, dialogRef, () => onResolve(false));
   const variant = dialog?.variant ?? 'info';
   const hasCancel = Boolean(dialog?.cancelLabel);
 
@@ -37,6 +38,7 @@ export const NoticeModal: React.FC<NoticeModalProps> = ({
       isOpen={isOpen}
       dialogRef={dialogRef}
       titleId="notice-modal-title"
+      descriptionId="notice-modal-message"
       title={dialog?.title ?? ''}
       icon={<Icon className="w-5 h-5" />}
       iconClassName={iconClasses}
@@ -45,7 +47,10 @@ export const NoticeModal: React.FC<NoticeModalProps> = ({
       onBackdropClick={() => onResolve(false)}
       onClose={() => onResolve(false)}
     >
-      <p className="text-xs leading-relaxed text-white/75 whitespace-pre-wrap break-words select-text">
+      <p
+        id="notice-modal-message"
+        className="text-xs leading-relaxed text-white/75 whitespace-pre-wrap break-words select-text"
+      >
         {dialog?.message}
       </p>
 

@@ -24,6 +24,8 @@ pub struct MinecraftProfile {
     pub name: String,
     pub skin_url: Option<String>,
     pub skin_variant: Option<String>,
+    pub cape_url: Option<String>,
+    pub cape_alias: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -31,6 +33,7 @@ struct MojangProfile {
     id: String,
     name: String,
     skins: Option<Vec<MojangSkin>>,
+    capes: Option<Vec<MojangCape>>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -38,6 +41,38 @@ struct MojangSkin {
     url: String,
     variant: Option<String>,
     state: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct MojangCape {
+    url: String,
+    state: Option<String>,
+    alias: Option<String>,
+}
+
+fn parse_minecraft_profile(profile: MojangProfile) -> MinecraftProfile {
+    let active_skin = profile
+        .skins
+        .as_deref()
+        .unwrap_or(&[])
+        .iter()
+        .find(|s| s.state.as_deref() == Some("ACTIVE"));
+
+    let active_cape = profile
+        .capes
+        .as_deref()
+        .unwrap_or(&[])
+        .iter()
+        .find(|c| c.state.as_deref() == Some("ACTIVE"));
+
+    MinecraftProfile {
+        uuid: profile.id,
+        name: profile.name,
+        skin_url: active_skin.map(|s| s.url.clone()),
+        skin_variant: active_skin.and_then(|s| s.variant.clone()),
+        cape_url: active_cape.map(|c| c.url.clone()),
+        cape_alias: active_cape.and_then(|c| c.alias.clone()),
+    }
 }
 
 const PNG_SIGNATURE: &[u8; 8] = b"\x89PNG\r\n\x1a\n";
@@ -119,19 +154,7 @@ pub async fn fetch_minecraft_profile(access_token: &str) -> Result<MinecraftProf
         .await
         .map_err(|e| format!("Parse error: {}", e))?;
 
-    let active_skin = profile
-        .skins
-        .as_deref()
-        .unwrap_or(&[])
-        .iter()
-        .find(|s| s.state.as_deref() == Some("ACTIVE"));
-
-    Ok(MinecraftProfile {
-        uuid: profile.id,
-        name: profile.name,
-        skin_url: active_skin.map(|s| s.url.clone()),
-        skin_variant: active_skin.and_then(|s| s.variant.clone()),
-    })
+    Ok(parse_minecraft_profile(profile))
 }
 
 /// Uploads a new skin PNG (base64-encoded) to Mojang API using HTTP/1.1
@@ -189,7 +212,7 @@ pub async fn upload_skin_to_mojang(
 }
 
 /// Resets skin to Mojang default (Steve/Alex).
-pub async fn reset_skin_on_mojang(access_token: &str, _uuid: &str) -> Result<(), String> {
+pub async fn reset_skin_on_mojang(access_token: &str) -> Result<(), String> {
     let client = reqwest::Client::new();
     let resp = client
         .delete("https://api.minecraftservices.com/minecraft/profile/skins/active")
@@ -203,4 +226,56 @@ pub async fn reset_skin_on_mojang(access_token: &str, _uuid: &str) -> Result<(),
     }
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_profile_extracts_active_skin_and_cape() {
+        let json = r#"{
+            "id": "069a79f444e94726a5befca90e38aaf5",
+            "name": "Notch",
+            "skins": [
+                { "url": "http://textures.minecraft.net/skin/inactive", "variant": "CLASSIC", "state": "INACTIVE" },
+                { "url": "http://textures.minecraft.net/skin/active", "variant": "SLIM", "state": "ACTIVE" }
+            ],
+            "capes": [
+                { "url": "http://textures.minecraft.net/cape/old", "state": "INACTIVE", "alias": "Migrator" },
+                { "url": "http://textures.minecraft.net/cape/current", "state": "ACTIVE", "alias": "Cherry Blossom" }
+            ]
+        }"#;
+
+        let raw: MojangProfile = serde_json::from_str(json).expect("valid mojang profile json");
+        let parsed = parse_minecraft_profile(raw);
+
+        assert_eq!(parsed.name, "Notch");
+        assert_eq!(
+            parsed.skin_url.as_deref(),
+            Some("http://textures.minecraft.net/skin/active")
+        );
+        assert_eq!(parsed.skin_variant.as_deref(), Some("SLIM"));
+        assert_eq!(
+            parsed.cape_url.as_deref(),
+            Some("http://textures.minecraft.net/cape/current")
+        );
+        assert_eq!(parsed.cape_alias.as_deref(), Some("Cherry Blossom"));
+    }
+
+    #[test]
+    fn parse_profile_handles_missing_capes() {
+        let json = r#"{
+            "id": "uuid-1",
+            "name": "Steve",
+            "skins": []
+        }"#;
+
+        let raw: MojangProfile = serde_json::from_str(json).expect("valid minimal profile");
+        let parsed = parse_minecraft_profile(raw);
+
+        assert_eq!(parsed.skin_url, None);
+        assert_eq!(parsed.cape_url, None);
+        assert_eq!(parsed.cape_alias, None);
+    }
 }

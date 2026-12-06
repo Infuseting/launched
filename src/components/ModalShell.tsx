@@ -6,6 +6,7 @@ interface ModalShellProps {
   isOpen: boolean;
   dialogRef: React.RefObject<HTMLDivElement | null>;
   titleId: string;
+  descriptionId?: string;
   title: string;
   subtitle?: React.ReactNode;
   icon: React.ReactNode;
@@ -14,6 +15,7 @@ interface ModalShellProps {
   zIndexClass?: string;
   maxWidthClass?: string;
   showCloseButton?: boolean;
+  closeDisabled?: boolean;
   onBackdropClick?: () => void;
   onClose?: () => void;
   children: React.ReactNode;
@@ -26,6 +28,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
   isOpen,
   dialogRef,
   titleId,
+  descriptionId,
   title,
   subtitle,
   icon,
@@ -34,6 +37,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
   zIndexClass = 'z-50',
   maxWidthClass = 'max-w-md',
   showCloseButton = true,
+  closeDisabled = false,
   onBackdropClick,
   onClose,
   children,
@@ -47,7 +51,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          onClick={onBackdropClick}
+          onClick={closeDisabled ? undefined : onBackdropClick}
           className="absolute inset-0 bg-black/80 backdrop-blur-md"
         />
 
@@ -57,9 +61,10 @@ export const ModalShell: React.FC<ModalShellProps> = ({
           role={role}
           aria-modal="true"
           aria-labelledby={titleId}
+          aria-describedby={descriptionId}
           initial={{ opacity: 0, scale: 0.97, y: 8 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.97, y: 8 }}
+          exit={{ opacity: 0, scale: 0.97, y: 8, pointerEvents: 'none' }}
           transition={{ duration: 0.18, ease: 'easeOut' }}
           className={`relative z-10 w-full ${maxWidthClass} bg-neutral-900 border border-white/10 rounded-2xl p-6 shadow-2xl text-white overflow-hidden space-y-5`}
         >
@@ -87,10 +92,11 @@ export const ModalShell: React.FC<ModalShellProps> = ({
             {showCloseButton && onClose && (
               <button
                 type="button"
+                disabled={closeDisabled}
                 aria-label="Fermer"
                 title="Fermer"
                 onClick={onClose}
-                className="w-8 h-8 shrink-0 rounded-lg bg-white/5 hover:bg-white/10 text-white/50 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 shrink-0 rounded-lg bg-white/5 hover:bg-white/10 text-white/50 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>

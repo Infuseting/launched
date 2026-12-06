@@ -81,3 +81,26 @@ export function useModalFocus(isOpen: boolean, priority: number) {
 
   return dialogRef;
 }
+
+/**
+ * Intercept Escape in the capture phase only when `dialogRef` is the foremost modal.
+ */
+export function useCaptureEscape(
+  isOpen: boolean,
+  dialogRef: React.RefObject<HTMLElement | null>,
+  onEscape: () => void,
+) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (dialogRef.current && topDialog() !== dialogRef.current) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      onEscape();
+    };
+    window.addEventListener('keydown', handleKeyDown, { capture: true });
+    return () =>
+      window.removeEventListener('keydown', handleKeyDown, { capture: true });
+  }, [isOpen, dialogRef, onEscape]);
+}

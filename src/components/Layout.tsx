@@ -10,6 +10,18 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [isMaximized, setIsMaximized] = useState(false);
 
   useEffect(() => {
+    const preventFileNavigation = (event: DragEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener('dragover', preventFileNavigation);
+    window.addEventListener('drop', preventFileNavigation);
+    return () => {
+      window.removeEventListener('dragover', preventFileNavigation);
+      window.removeEventListener('drop', preventFileNavigation);
+    };
+  }, []);
+
+  useEffect(() => {
     let unlisten: (() => void) | undefined;
     let disposed = false;
 

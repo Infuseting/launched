@@ -39,7 +39,8 @@ pub async fn save_skin_to_library(
     decode_validated_skin_png(&texture_b64)?;
     let variant = validate_skin_variant(&variant)?.to_string();
     let trimmed_name = name.trim();
-    if trimmed_name.is_empty() || trimmed_name.len() > 64 {
+    let char_count = trimmed_name.chars().count();
+    if char_count == 0 || char_count > 64 {
         return Err("Le nom du skin doit contenir entre 1 et 64 caractères.".to_string());
     }
 
@@ -123,7 +124,7 @@ pub async fn apply_skin_from_history(
 #[tauri::command]
 pub async fn reset_skin(app_handle: tauri::AppHandle) -> Result<(), String> {
     let account = get_valid_active_account(&app_handle).await?;
-    reset_skin_on_mojang(&account.access_token, &account.uuid).await
+    reset_skin_on_mojang(&account.access_token).await
 }
 
 #[tauri::command]

@@ -13,6 +13,8 @@ export interface MinecraftProfile {
   name: string;
   skinUrl: string | null;
   skinVariant: string | null;
+  capeUrl: string | null;
+  capeAlias: string | null;
 }
 
 export async function getMinecraftProfile(): Promise<MinecraftProfile> {

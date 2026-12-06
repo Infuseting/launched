@@ -219,7 +219,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       id: 'skin',
       label: 'Skin Studio 3D',
       icon: Palette,
-      desc: 'Aperçu 3D et bibliothèque',
+      desc: 'Vestiaire 3D, cape et bibliothèque',
     },
     {
       id: 'general',
@@ -250,23 +250,29 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           >
             Paramètres
           </span>
-          {sessionName && activeSettingsTab !== 'account' && (
-            <span
-              title={sessionName}
-              className="min-w-0 text-[11px] font-medium text-white/60 bg-white/5 px-2.5 py-0.5 rounded-md border border-white/10 flex items-center gap-1.5"
-            >
-              <Layers
-                className="w-3 h-3 shrink-0 text-emerald-400"
-                aria-hidden="true"
-              />
-              <span className="truncate">{sessionName}</span>
-            </span>
-          )}
+          {sessionName &&
+            (activeSettingsTab === 'general' ||
+              activeSettingsTab === 'advanced') && (
+              <span
+                title={sessionName}
+                className="min-w-0 text-[11px] font-medium text-white/60 bg-white/5 px-2.5 py-0.5 rounded-md border border-white/10 flex items-center gap-1.5"
+              >
+                <Layers
+                  className="w-3 h-3 shrink-0 text-emerald-400"
+                  aria-hidden="true"
+                />
+                <span className="truncate">{sessionName}</span>
+              </span>
+            )}
         </div>
       }
       rightSlot={
         <span
-          className={`shrink-0 text-[11px] text-white/45 ${activeSettingsTab === 'account' ? 'hidden' : 'sr-only lg:not-sr-only'}`}
+          className={`shrink-0 text-[11px] text-white/45 ${
+            activeSettingsTab === 'general' || activeSettingsTab === 'advanced'
+              ? 'sr-only lg:not-sr-only'
+              : 'hidden'
+          }`}
         >
           Sauvegarde automatique
         </span>
@@ -283,6 +289,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <button
                   key={tab.id}
                   type="button"
+                  aria-current={isActive ? 'page' : undefined}
                   onClick={() => handlers.handleTabChange(tab.id)}
                   className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition-colors cursor-pointer border ${
                     isActive
@@ -320,7 +327,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Right Content Area */}
         <main className="flex-1 min-w-0 overflow-y-auto p-6 xl:p-8 custom-scrollbar">
-          <div className="max-w-4xl mx-auto">
+          <div
+            className={`${activeSettingsTab === 'skin' ? 'max-w-6xl' : 'max-w-4xl'} mx-auto`}
+          >
             <AnimatePresence mode="wait">
               {activeSettingsTab === 'account' && (
                 <motion.div
@@ -346,10 +355,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 >
                   <div>
                     <h2 className="text-xl font-bold tracking-tight">
-                      Studio de skin 3D
+                      Vestiaire 3D
                     </h2>
                     <p className="text-white/50 text-xs mt-1">
-                      Aperçu 3D, modèle de bras et skins enregistrés.
+                      Personnage 3D, cape Mojang et bibliothèque de skins.
                     </p>
                   </div>
 
