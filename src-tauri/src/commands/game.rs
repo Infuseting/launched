@@ -314,12 +314,12 @@ pub async fn launch_game(
     } else {
         "manual"
     };
-    let loader_name = session
-        .selected_loader()
-        .ok()
-        .flatten()
-        .map(|l| l.name().to_lowercase())
-        .unwrap_or_else(|| "vanilla".to_string());
+    let loader_name = match session.selected_loader().ok().flatten() {
+        Some((crate::core::session::LoaderKind::Forge, _)) => "forge".to_string(),
+        Some((crate::core::session::LoaderKind::Fabric, _)) => "fabric".to_string(),
+        Some((crate::core::session::LoaderKind::NeoForge, _)) => "neoforge".to_string(),
+        None => "vanilla".to_string(),
+    };
     let session_slug = session.slug.clone().unwrap_or_else(|| session.name.clone());
     let mc_version = session.minecraft.clone();
     let discord_rpc_active = session.discord_presence.is_some();
