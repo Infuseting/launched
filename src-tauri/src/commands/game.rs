@@ -231,6 +231,7 @@ pub async fn launch_game(
             })?;
 
     // Resolve player auth (offline crack pseudo or validated Microsoft account)
+    let is_crack = crack_pseudo.is_some();
     let auth = if let Some(pseudo) = crack_pseudo {
         if !is_valid_crack_pseudo(&pseudo) {
             return Err(
@@ -304,11 +305,7 @@ pub async fn launch_game(
         }
     }
 
-    let auth_type = if crack_pseudo.is_some() {
-        "crack"
-    } else {
-        "microsoft"
-    };
+    let auth_type = if is_crack { "crack" } else { "microsoft" };
     let source = if launch_source.as_deref() == Some("deep_link") {
         "deep_link"
     } else {

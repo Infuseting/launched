@@ -292,7 +292,7 @@ impl SyncService {
             )
             .await;
         match result {
-            Ok(()) => conflicts.commit().await,
+            Ok(bytes) => conflicts.commit().await.map(|()| bytes),
             Err(error) => match conflicts.rollback().await {
                 Ok(()) => Err(error),
                 Err(restore) => Err(format!("{error}. Restauration incomplète : {restore}")),
@@ -308,7 +308,7 @@ impl SyncService {
         sync_dir_list: &[&str],
         enabled_optional_files: Option<&[String]>,
         manifest: &[SyncFile],
-    ) -> Result<(), String> {
+    ) -> Result<u64, String> {
         crate::core::optional_files::OptionalFilesManager::record_manifest(
             base_dir,
             manifest,
