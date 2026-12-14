@@ -145,6 +145,7 @@ impl SettingsManager {
                     active_account_uuid: old.active_account_uuid,
                     last_crack_pseudo: old.last_crack_pseudo,
                     discord_login_skipped: None,
+                    telemetry_enabled: true,
                     sessions: HashMap::new(),
                     default_settings: SessionSettings {
                         min_ram: old.min_ram,
