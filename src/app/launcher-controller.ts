@@ -17,6 +17,7 @@ import * as authService from '../services/auth';
 import { createLogger, formatError } from '../services/logger';
 import * as sessionService from '../services/sessions';
 import * as settingsService from '../services/settings';
+import * as telemetryService from '../services/telemetry';
 import * as statusService from '../services/status';
 import * as updaterService from '../services/updater';
 
@@ -467,6 +468,7 @@ export class LauncherController {
         session,
         sessionSettings.showLogs,
         crackPseudo,
+        this.deepLinkRequested ? 'deep_link' : 'manual',
       );
       log.info(`launchGame returned for "${session.name}"`);
 
@@ -739,6 +741,7 @@ export class LauncherController {
       if (user) {
         log.info(`Restored Discord user: ${user.username}`);
         state.discordChecking = false;
+        void telemetryService.reportLauncherOpen('discord');
         await Promise.all([
           this.rememberDiscordChoice(false),
           this.loadSessions(),
@@ -778,6 +781,7 @@ export class LauncherController {
     await authService.continueWithoutDiscord();
     this.clearDiscordState();
     state.discordSkipped = true;
+    void telemetryService.reportLauncherOpen('guest');
     await Promise.all([
       remember ? this.rememberDiscordChoice(true) : Promise.resolve(),
       this.loadSessions(),

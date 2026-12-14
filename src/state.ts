@@ -15,6 +15,7 @@ const rawState: LauncherStateModel = {
   currentSettings: {
     gameResolution: '400x300',
     activeAccountUuid: null,
+    telemetryEnabled: true,
     sessions: {},
     defaultSettings: {
       minRam: 1024,

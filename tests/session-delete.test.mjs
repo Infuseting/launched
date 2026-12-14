@@ -28,6 +28,7 @@ for (const specifier of [
   '../services/sessions',
   '../services/settings',
   '../services/status',
+  '../services/telemetry',
   '../services/updater',
 ]) {
   const source =

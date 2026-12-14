@@ -9,6 +9,9 @@ use crate::core::launch::LaunchService;
 use crate::core::session::Session;
 use crate::core::settings::SettingsManager;
 use crate::core::sync::SyncService;
+use crate::core::telemetry::{
+    bytes_bucket, categorize_error, sync_duration_bucket, track as track_telemetry, TelemetryEvent,
+};
 use crate::state::{load_prefs, save_prefs, AppState};
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 
@@ -74,14 +77,26 @@ pub async fn sync_session(
     save_prefs(&app_handle, &prefs);
 
     // 1. Ensure Minecraft and Mod Loader are installed
+    let sync_started = std::time::Instant::now();
     log::info!("Installing Minecraft/modloader for '{}'", session.name);
-    install_service
-        .install_for_session(&window, &session)
-        .await
-        .map_err(|e| {
-            log::error!("Install failed for '{}': {}", session.name, e);
-            e
-        })?;
+    if let Err(e) = install_service.install_for_session(&window, &session).await {
+        log::error!("Install failed for '{}': {}", session.name, e);
+        track_telemetry(
+            &app_handle,
+            TelemetryEvent::SyncResult {
+                success: false,
+                duration_bucket: sync_duration_bucket(sync_started.elapsed().as_millis()),
+                bytes_bucket: "0",
+            },
+        );
+        track_telemetry(
+            &app_handle,
+            TelemetryEvent::LauncherError {
+                category: categorize_error(&e),
+            },
+        );
+        return Err(e);
+    }
     log::info!("Install step completed for '{}'", session.name);
 
     // 2. Sync session-specific files
@@ -109,7 +124,7 @@ pub async fn sync_session(
         enabled_optional.map(|f| f.len()).unwrap_or(0)
     );
     let res = sync_service
-        .sync(
+        .sync_with_bytes(
             &app_handle,
             &window,
             &session_dir,
@@ -118,15 +133,42 @@ pub async fn sync_session(
             enabled_optional,
         )
         .await;
+    let duration_bucket = sync_duration_bucket(sync_started.elapsed().as_millis());
     match &res {
-        Ok(()) => log::info!("sync_session completed successfully for '{}'", session.name),
-        Err(e) => log::error!(
-            "sync_session failed during sync for '{}': {}",
-            session.name,
-            e
-        ),
+        Ok(downloaded_bytes) => {
+            log::info!("sync_session completed successfully for '{}'", session.name);
+            track_telemetry(
+                &app_handle,
+                TelemetryEvent::SyncResult {
+                    success: true,
+                    duration_bucket,
+                    bytes_bucket: bytes_bucket(*downloaded_bytes),
+                },
+            );
+        }
+        Err(e) => {
+            log::error!(
+                "sync_session failed during sync for '{}': {}",
+                session.name,
+                e
+            );
+            track_telemetry(
+                &app_handle,
+                TelemetryEvent::SyncResult {
+                    success: false,
+                    duration_bucket,
+                    bytes_bucket: "0",
+                },
+            );
+            track_telemetry(
+                &app_handle,
+                TelemetryEvent::LauncherError {
+                    category: categorize_error(e),
+                },
+            );
+        }
     }
-    res
+    res.map(|_| ())
 }
 
 #[tauri::command]
@@ -134,6 +176,7 @@ pub async fn launch_game(
     session: Option<Session>,
     show_logs: bool,
     crack_pseudo: Option<String>,
+    launch_source: Option<String>,
     app_handle: tauri::AppHandle,
     state: tauri::State<'_, AppState>,
 ) -> Result<(), String> {
@@ -261,6 +304,26 @@ pub async fn launch_game(
         }
     }
 
+    let auth_type = if crack_pseudo.is_some() {
+        "crack"
+    } else {
+        "microsoft"
+    };
+    let source = if launch_source.as_deref() == Some("deep_link") {
+        "deep_link"
+    } else {
+        "manual"
+    };
+    let loader_name = session
+        .selected_loader()
+        .ok()
+        .flatten()
+        .map(|l| l.name().to_lowercase())
+        .unwrap_or_else(|| "vanilla".to_string());
+    let session_slug = session.slug.clone().unwrap_or_else(|| session.name.clone());
+    let mc_version = session.minecraft.clone();
+    let discord_rpc_active = session.discord_presence.is_some();
+
     let presence = session
         .discord_presence
         .map(|custom| {
@@ -273,5 +336,29 @@ pub async fn launch_game(
         })
         .unwrap_or_else(|| DiscordPresence::launched(Some(&session.name), Some(&auth.uuid)))
         .with_session_button(session.slug.as_deref(), &crate::auth::discord::site_url()?);
-    launch_service.launch(args, show_logs, &app_handle, &presence)
+    match launch_service.launch(args, show_logs, &app_handle, &presence) {
+        Ok(()) => {
+            track_telemetry(
+                &app_handle,
+                TelemetryEvent::SessionLaunch {
+                    session_slug,
+                    mc_version,
+                    loader: loader_name,
+                    auth_type,
+                    launch_source: source,
+                    discord_rpc_active,
+                },
+            );
+            Ok(())
+        }
+        Err(e) => {
+            track_telemetry(
+                &app_handle,
+                TelemetryEvent::LauncherError {
+                    category: categorize_error(&e),
+                },
+            );
+            Err(e)
+        }
+    }
 }

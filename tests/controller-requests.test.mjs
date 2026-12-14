@@ -53,6 +53,7 @@ const mocks = {
   '../services/settings': 'export const unused = true;',
   '../services/status':
     'export const fetchServerStatus = globalThis.__requestControllerTest.fetchServerStatus;',
+  '../services/telemetry': 'export const reportLauncherOpen = async () => {};',
   '../services/updater': 'export const unused = true;',
 };
 for (const [specifier, source] of Object.entries(mocks))

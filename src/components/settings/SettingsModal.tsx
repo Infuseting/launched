@@ -80,6 +80,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [localWrapperCommand, setLocalWrapperCommand] = React.useState(
     currentEffective.wrapperCommand,
   );
+  const [localTelemetryEnabled, setLocalTelemetryEnabled] = React.useState(
+    state.currentSettings.telemetryEnabled !== false,
+  );
 
   const saveTimeoutRef = useRef<number | null>(null);
   const hasPendingSaveRef = useRef(false);
@@ -160,6 +163,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setLocalShowLogs(current.showLogs);
       setLocalJvmArgs(current.jvmArgs);
       setLocalWrapperCommand(current.wrapperCommand);
+      setLocalTelemetryEnabled(
+        state.currentSettings.telemetryEnabled !== false,
+      );
     }
   }, [
     isOpen,
@@ -399,12 +405,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     localMinRam={localMinRam}
                     localMaxRam={localMaxRam}
                     localShowLogs={localShowLogs}
+                    localTelemetryEnabled={localTelemetryEnabled}
                     maxSystemRam={Math.max(2, Math.round(maxSystemRam / 1024))}
                     state={state}
                     handlers={handlers}
                     onMinRamChange={handleMinRamChange}
                     onMaxRamChange={handleMaxRamChange}
                     onShowLogsChange={handleShowLogsChange}
+                    onTelemetryEnabledChange={(val) => {
+                      setLocalTelemetryEnabled(val);
+                      sourceState.currentSettings.telemetryEnabled = val;
+                      scheduleSave(true);
+                    }}
                   />
                 </motion.div>
               )}

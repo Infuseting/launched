@@ -84,8 +84,10 @@ pub fn run() {
             delete_skin_from_history,
             save_skin_to_library,
             upload_skin_raw,
-            // Logging
-            crate::core::logger::log_frontend
+            // Logging & Telemetry
+            crate::core::logger::log_frontend,
+            crate::core::telemetry::report_launcher_open,
+            crate::core::telemetry::report_telemetry_error
         ])
         .setup(|app| {
             let log_dir = app

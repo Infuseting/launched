@@ -23,8 +23,9 @@ export async function launchGame(
   session: Session,
   showLogs: boolean,
   crackPseudo?: string,
+  launchSource: 'deep_link' | 'manual' = 'manual',
 ): Promise<void> {
-  await invoke('launch_game', { session, showLogs, crackPseudo });
+  await invoke('launch_game', { session, showLogs, crackPseudo, launchSource });
 }
 
 export async function fetchJson(

@@ -126,6 +126,7 @@ export interface AppSettings {
   defaultSettings: SessionSettings;
   lastCrackPseudo?: string;
   discordLoginSkipped?: boolean;
+  telemetryEnabled?: boolean;
 }
 
 export interface LauncherStateModel {

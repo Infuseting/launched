@@ -9,6 +9,7 @@ import {
   RefreshCw,
   ArrowUpCircle,
   ExternalLink,
+  BarChart3,
 } from 'lucide-react';
 import { open } from '@tauri-apps/plugin-shell';
 import DiscordIcon from '../DiscordIcon';
@@ -17,24 +18,28 @@ interface SettingsGeneralTabProps {
   localMinRam: number;
   localMaxRam: number;
   localShowLogs: boolean;
+  localTelemetryEnabled: boolean;
   maxSystemRam: number;
   state: LauncherState;
   handlers: Pick<AppHandlers, 'handleCheckUpdate' | 'handleInstallUpdate'>;
   onMinRamChange: (val: number) => void;
   onMaxRamChange: (val: number) => void;
   onShowLogsChange: (val: boolean) => void;
+  onTelemetryEnabledChange: (val: boolean) => void;
 }
 
 export const SettingsGeneralTab: React.FC<SettingsGeneralTabProps> = ({
   localMinRam,
   localMaxRam,
   localShowLogs,
+  localTelemetryEnabled,
   maxSystemRam,
   state,
   handlers,
   onMinRamChange,
   onMaxRamChange,
   onShowLogsChange,
+  onTelemetryEnabledChange,
 }) => {
   return (
     <div className="space-y-5">
@@ -97,6 +102,31 @@ export const SettingsGeneralTab: React.FC<SettingsGeneralTabProps> = ({
             aria-label="Afficher la console de logs en jeu"
             checked={localShowLogs}
             onChange={onShowLogsChange}
+          />
+        </div>
+      </div>
+
+      {/* Anonymous Telemetry Panel */}
+      <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-6">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl bg-blue-500/15 border border-blue-400/25 flex items-center justify-center text-blue-400">
+              <BarChart3 className="w-4 h-4" aria-hidden="true" />
+            </div>
+            <div>
+              <h3 className="text-white font-semibold text-sm tracking-tight">
+                Statistiques anonymes
+              </h3>
+              <p className="text-white/45 text-[11px]">
+                Compteurs agrégés sans identifiant ni IP pour améliorer le
+                launcher
+              </p>
+            </div>
+          </div>
+          <Switch
+            aria-label="Activer les statistiques anonymes"
+            checked={localTelemetryEnabled}
+            onChange={onTelemetryEnabledChange}
           />
         </div>
       </div>

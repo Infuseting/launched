@@ -11,3 +11,4 @@ pub mod settings;
 pub mod skin;
 pub mod sync;
 pub(crate) mod sync_conflicts;
+pub mod telemetry;

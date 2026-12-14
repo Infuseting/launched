@@ -17,6 +17,10 @@ pub struct SessionSettings {
     pub optional_files_configured: Option<bool>,
 }
 
+fn default_telemetry_enabled() -> bool {
+    true
+}
+
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct AppSettings {
@@ -26,6 +30,8 @@ pub struct AppSettings {
     pub last_crack_pseudo: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub discord_login_skipped: Option<bool>,
+    #[serde(default = "default_telemetry_enabled")]
+    pub telemetry_enabled: bool,
 
     // Session-specific Overrides
     pub sessions: HashMap<String, SessionSettings>,
@@ -68,6 +74,7 @@ impl Default for AppSettings {
             active_account_uuid: None,
             last_crack_pseudo: None,
             discord_login_skipped: None,
+            telemetry_enabled: true,
             sessions: HashMap::new(),
             default_settings: SessionSettings::default(),
         }

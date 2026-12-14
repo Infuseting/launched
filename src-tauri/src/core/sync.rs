@@ -213,6 +213,27 @@ impl SyncService {
         sync_dirs: &str,
         enabled_optional_files: Option<&[String]>,
     ) -> Result<(), String> {
+        self.sync_with_bytes(
+            app,
+            window,
+            base_dir,
+            manifest_url,
+            sync_dirs,
+            enabled_optional_files,
+        )
+        .await
+        .map(|_| ())
+    }
+
+    pub async fn sync_with_bytes(
+        &self,
+        app: &tauri::AppHandle,
+        window: &tauri::Window,
+        base_dir: &Path,
+        manifest_url: &str,
+        sync_dirs: &str,
+        enabled_optional_files: Option<&[String]>,
+    ) -> Result<u64, String> {
         log::info!(
             "SyncService::sync starting (manifest_url={}, base_dir={}, sync_dirs={})",
             manifest_url,
@@ -356,6 +377,8 @@ impl SyncService {
             }
         }
 
+        let downloaded_bytes: u64 = tasks.iter().filter_map(|t| t.size).sum();
+
         if tasks.is_empty() {
             let _ = window.emit(
                 "sync-progress",
@@ -388,7 +411,7 @@ impl SyncService {
         )
         .await?;
 
-        Ok(())
+        Ok(downloaded_bytes)
     }
 
     /**

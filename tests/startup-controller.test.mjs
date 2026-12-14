@@ -59,6 +59,7 @@ const modules = {
     export const getSystemRam = async () => f.pendingRam?.promise ?? 8192;
     export const saveSettingsInternal = async () => {};
   `,
+  '../services/telemetry': 'export const reportLauncherOpen = async () => {};',
   '../services/updater': `
     const f = globalThis.__startupControllerTest;
     export const appVersion = async () => '1.0.0';

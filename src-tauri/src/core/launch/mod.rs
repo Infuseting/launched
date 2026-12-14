@@ -143,6 +143,7 @@ impl LaunchService {
                 }
 
                 let app_handle_wait = app_handle.clone();
+                let started_at = std::time::Instant::now();
                 // Thread to wait for process exit
                 std::thread::spawn(move || {
                     use tauri::Emitter;
@@ -152,6 +153,15 @@ impl LaunchService {
                             let _ = app_handle_wait.emit(
                                 "game-log",
                                 format!("--- Process exited with status {} ---", status),
+                            );
+                            let elapsed_secs = started_at.elapsed().as_secs();
+                            crate::core::telemetry::track(
+                                &app_handle_wait,
+                                crate::core::telemetry::TelemetryEvent::GameExit {
+                                    status: if status.success() { "normal" } else { "crash" },
+                                    play_duration_bucket:
+                                        crate::core::telemetry::play_duration_bucket(elapsed_secs),
+                                },
                             );
                         }
                         Err(e) => log::error!("Error waiting for game process: {}", e),

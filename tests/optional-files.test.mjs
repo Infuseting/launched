@@ -72,6 +72,7 @@ const mocks = {
   '../services/settings':
     'export const { saveSettingsInternal }=globalThis.__optionalControllerTest.settings;',
   '../services/status': 'export const unused=true;',
+  '../services/telemetry': 'export const reportLauncherOpen = async () => {};',
   '../services/updater': 'export const unused=true;',
 };
 for (const [specifier, source] of Object.entries(mocks))
