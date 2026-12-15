@@ -5,7 +5,8 @@ import Layout from './components/Layout';
 import MainScreen from './screens/MainScreen';
 import SettingsModal from './components/settings/SettingsModal';
 import ServerSelectModal from './components/ServerSelectModal';
-import MicrosoftDeviceCodeModal from './components/MicrosoftDeviceCodeModal';
+import MicrosoftAuthModal from './components/MicrosoftAuthModal';
+import DiscordLoginModal from './components/DiscordLoginModal';
 import UpdatePromptModal from './components/UpdatePromptModal';
 import CrackModal from './components/CrackModal';
 import { OptionalModsModal } from './components/OptionalModsModal';
@@ -51,9 +52,12 @@ export const App: React.FC<AppProps> = ({ handlers }) => {
         } else if (launcherState.crackModalOpen) {
           e.preventDefault();
           handlers.handleCrackModalResolve(null);
-        } else if (launcherState.deviceCodeModalOpen) {
+        } else if (launcherState.microsoftAuth.isOpen) {
           e.preventDefault();
-          handlers.handleDeviceCodeModalToggle(false);
+          handlers.handleMicrosoftAuthClose();
+        } else if (launcherState.discordModalOpen) {
+          e.preventDefault();
+          handlers.handleDiscordModalClose();
         } else if (launcherState.isServerSelectOpen) {
           e.preventDefault();
           handlers.handleServerSelectToggle(false);
@@ -131,7 +135,7 @@ export const App: React.FC<AppProps> = ({ handlers }) => {
                         ? handlers.handleDiscordCancel()
                         : handlers.handleDiscordLogin())
                     }
-                    className="mt-3 mr-2 min-h-11 rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-neutral-950 transition-colors hover:bg-emerald-400 disabled:opacity-50"
+                    className="mt-3 mr-2 min-h-11 rounded-xl bg-indigo-500 px-4 text-sm font-semibold text-white transition-colors hover:bg-indigo-400 disabled:opacity-50 cursor-pointer"
                   >
                     {launcherState.discordBusy
                       ? 'Annuler la connexion'
@@ -142,7 +146,7 @@ export const App: React.FC<AppProps> = ({ handlers }) => {
                 type="button"
                 disabled={launcherState.sessionsLoading}
                 onClick={() => void handlers.handleRefreshSessions()}
-                className="mt-3 min-h-11 rounded-xl bg-white/10 px-4 text-sm font-medium transition-colors hover:bg-white/15 disabled:opacity-50"
+                className="mt-3 min-h-11 rounded-xl bg-white/10 px-4 text-sm font-medium transition-colors hover:bg-white/15 disabled:opacity-50 cursor-pointer"
               >
                 {launcherState.sessionsLoading
                   ? 'Actualisation…'
@@ -152,7 +156,7 @@ export const App: React.FC<AppProps> = ({ handlers }) => {
                 <button
                   type="button"
                   onClick={handlers.handleDismissSessionLink}
-                  className="mt-3 ml-2 min-h-11 rounded-xl bg-white/10 px-4 text-sm font-medium transition-colors hover:bg-white/15"
+                  className="mt-3 ml-2 min-h-11 rounded-xl bg-white/10 px-4 text-sm font-medium transition-colors hover:bg-white/15 cursor-pointer"
                 >
                   Ignorer ce lien
                 </button>
@@ -181,11 +185,21 @@ export const App: React.FC<AppProps> = ({ handlers }) => {
             }
           />
 
-          <MicrosoftDeviceCodeModal
-            isOpen={launcherState.deviceCodeModalOpen}
-            payload={launcherState.deviceCodePayload}
-            errorMessage={launcherState.deviceCodeError}
-            onClose={() => handlers.handleDeviceCodeModalToggle(false)}
+          <MicrosoftAuthModal
+            auth={launcherState.microsoftAuth}
+            onSwitchMode={(mode) =>
+              void handlers.handleMicrosoftAuthSwitchMode(mode)
+            }
+            onRetry={() => void handlers.handleMicrosoftAuthRetry()}
+            onClose={handlers.handleMicrosoftAuthClose}
+          />
+
+          <DiscordLoginModal
+            isOpen={launcherState.discordModalOpen}
+            isBusy={launcherState.discordBusy}
+            authUrl={launcherState.discordLoginUrl}
+            errorMessage={launcherState.discordError}
+            onClose={handlers.handleDiscordModalClose}
           />
 
           <UpdatePromptModal state={launcherState} handlers={handlers} />

@@ -14,7 +14,7 @@ export const NoticeModal: React.FC<NoticeModalProps> = ({
   onResolve,
 }) => {
   const isOpen = dialog !== null;
-  const dialogRef = useModalFocus(isOpen, 70);
+  const dialogRef = useModalFocus(isOpen, 80);
   useCaptureEscape(isOpen, dialogRef, () => onResolve(false));
   const variant = dialog?.variant ?? 'info';
   const hasCancel = Boolean(dialog?.cancelLabel);

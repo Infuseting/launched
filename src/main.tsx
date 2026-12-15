@@ -86,12 +86,18 @@ if (import.meta.env.DEV) {
   };
 
   window.testDeviceCodeModal = () => {
-    state.deviceCodeModalOpen = true;
-    state.deviceCodePayload = {
-      user_code: 'WD7K-9P2M',
-      verification_uri: 'https://microsoft.com/link',
+    state.microsoftAuth = {
+      isOpen: true,
+      mode: 'device_code',
+      isBusy: true,
+      isSwitchingMode: false,
+      authUrl: null,
+      deviceCode: {
+        user_code: 'WD7K-9P2M',
+        verification_uri: 'https://microsoft.com/link',
+      },
+      errorMessage: null,
     };
-    state.deviceCodeError = null;
   };
 }
 

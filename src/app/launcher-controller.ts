@@ -4,7 +4,12 @@ import type { Update } from '@tauri-apps/plugin-updater';
 import { state, unwrapState } from '../state';
 import type {
   AppHandlers,
+  AuthResponse,
   DeviceCodePayload,
+  DiscordAuthUrlPayload,
+  MicrosoftAuthMode,
+  MicrosoftAuthUiState,
+  MicrosoftPkcePayload,
   NoticeDialogState,
   OptionalFileItem,
   Session,
@@ -30,6 +35,13 @@ const DEFAULT_APP_VERSION = '1.0.0';
 
 const log = createLogger('controller');
 
+class AuthCancelledError extends Error {
+  constructor() {
+    super('Connexion annulée.');
+    this.name = 'AuthCancelledError';
+  }
+}
+
 interface PendingUpdate {
   version: string;
   body?: string;
@@ -52,6 +64,17 @@ export class LauncherController {
   private optionalModsSaving = false;
   private launchPending = false;
   private discordAccessRevision = 0;
+  private discordLoginRevision = 0;
+  private discordLoginCancelled = false;
+  private msAuthRevision = 0;
+  private msLoginFlowPromise: Promise<
+    Awaited<ReturnType<typeof authService.loginMicrosoft>>
+  > | null = null;
+  private msDesiredMode: MicrosoftAuthMode = 'pkce';
+  private msSwitchPending = false;
+  private msCancelledByUser = false;
+  private msErrorActionResolve:
+    ((action: 'retry' | 'switch' | 'close') => void) | null = null;
   private playerCountRevision = 0;
   private deepLinkRequested = false;
   private pendingDeepLinkSlug: string | null = null;
@@ -63,7 +86,8 @@ export class LauncherController {
       handleDiscordLogin: () => this.handleDiscordLogin(),
       handleContinueWithoutDiscord: () => this.handleContinueWithoutDiscord(),
       handleDiscordLogout: () => this.handleDiscordLogout(),
-      handleDiscordCancel: () => authService.cancelDiscordLogin(),
+      handleDiscordCancel: () => this.handleDiscordCancel(),
+      handleDiscordModalClose: () => this.handleDiscordModalClose(),
       handleDiscordRestore: () => this.restoreDiscord(),
       handleRefreshSessions: () => this.loadSessions(),
       handleDismissSessionLink: () => {
@@ -92,13 +116,10 @@ export class LauncherController {
           void this.preloadSessionAssets();
         }
       },
-      handleDeviceCodeModalToggle: (show: boolean) => {
-        state.deviceCodeModalOpen = show;
-        if (!show) {
-          state.deviceCodePayload = null;
-          state.deviceCodeError = null;
-        }
-      },
+      handleMicrosoftAuthClose: () => this.handleMicrosoftAuthClose(),
+      handleMicrosoftAuthSwitchMode: (mode: MicrosoftAuthMode) =>
+        this.handleMicrosoftAuthSwitchMode(mode),
+      handleMicrosoftAuthRetry: () => this.handleMicrosoftAuthRetry(),
       handleSessionSelect: (index: number) => this.handleSessionSelect(index),
       handleDeleteSession: (session: Session) =>
         this.handleDeleteSession(session),
@@ -198,49 +219,220 @@ export class LauncherController {
     }
   }
 
-  /**
-   * Executes Microsoft device-code login while keeping modal state in sync.
-   */
-  private async loginMicrosoftWithModal(): Promise<
-    Awaited<ReturnType<typeof authService.loginMicrosoft>>
-  > {
-    state.deviceCodePayload = null;
-    state.deviceCodeError = null;
-    state.deviceCodeModalOpen = true;
+  private resetMicrosoftAuthState(
+    patch: Partial<MicrosoftAuthUiState> = {},
+  ): void {
+    state.microsoftAuth = {
+      isOpen: false,
+      mode: 'pkce',
+      isBusy: false,
+      isSwitchingMode: false,
+      authUrl: null,
+      deviceCode: null,
+      errorMessage: null,
+      ...patch,
+    };
+  }
 
-    const unlistenCode = await listen<Partial<DeviceCodePayload>>(
-      'ms-device-code',
-      (event) => {
-        const payload = event.payload;
-        const userCode = payload.user_code ?? '';
-        const verificationUri = payload.verification_uri ?? '';
+  private closeMicrosoftAuthModal(): void {
+    this.resetMicrosoftAuthState();
+  }
 
-        state.deviceCodePayload = {
-          user_code: userCode,
-          verification_uri: verificationUri,
-          message: payload.message,
-        };
-
-        if (userCode) {
-          void navigator.clipboard.writeText(userCode).catch(() => {
-            // Ignore clipboard errors to avoid blocking auth flow.
-          });
-        }
-      },
-    );
-
+  private async syncAccountsCache(auth: AuthResponse | null): Promise<void> {
+    state.authCache = auth;
     try {
-      const auth = await authService.loginMicrosoft();
-      state.deviceCodeModalOpen = false;
-      state.deviceCodePayload = null;
-      state.deviceCodeError = null;
-      return auth;
+      state.allAccounts = await authService.getAllAccounts();
     } catch (error) {
-      state.deviceCodeError = formatError(error);
-      throw error;
-    } finally {
-      unlistenCode();
+      log.warn('Failed to reload Minecraft accounts list', error);
     }
+  }
+
+  private isExpiredAccountError(message: string): boolean {
+    return (
+      message.includes('compte a été supprimé') ||
+      message.includes('compte invalide a été supprimé') ||
+      message.includes('compte invalide a ete supprime')
+    );
+  }
+
+  private handleMicrosoftAuthClose(): void {
+    this.msCancelledByUser = true;
+    this.msSwitchPending = false;
+    this.msAuthRevision++;
+    this.closeMicrosoftAuthModal();
+    if (this.msErrorActionResolve) {
+      this.msErrorActionResolve('close');
+      this.msErrorActionResolve = null;
+      return;
+    }
+    void authService.cancelMicrosoftLogin?.().catch((error) => {
+      log.warn('Failed to cancel Microsoft login', error);
+    });
+  }
+
+  private async handleMicrosoftAuthSwitchMode(
+    mode: MicrosoftAuthMode,
+  ): Promise<void> {
+    if (!this.msLoginFlowPromise) return;
+    if (state.microsoftAuth?.mode === mode && state.microsoftAuth?.isBusy)
+      return;
+    this.msDesiredMode = mode;
+    if (this.msErrorActionResolve) {
+      this.msErrorActionResolve('switch');
+      this.msErrorActionResolve = null;
+      return;
+    }
+    this.msSwitchPending = true;
+    this.msAuthRevision++;
+    if (state.microsoftAuth) {
+      state.microsoftAuth.isSwitchingMode = true;
+      state.microsoftAuth.errorMessage = null;
+    }
+    try {
+      await authService.cancelMicrosoftLogin?.();
+    } catch (error) {
+      log.warn('Failed to cancel Microsoft login during mode switch', error);
+    }
+  }
+
+  private async handleMicrosoftAuthRetry(): Promise<void> {
+    if (!this.msLoginFlowPromise) return;
+    if (this.msErrorActionResolve) {
+      this.msErrorActionResolve('retry');
+      this.msErrorActionResolve = null;
+    }
+  }
+
+  /**
+   * Executes Microsoft PKCE (default) or Device Code login while keeping modal state in sync.
+   */
+  private async loginMicrosoftWithModal(
+    initialMode: MicrosoftAuthMode = 'pkce',
+  ): Promise<AuthResponse> {
+    if (this.msLoginFlowPromise) {
+      if (!this.msCancelledByUser) {
+        return this.msLoginFlowPromise;
+      }
+      await this.msLoginFlowPromise.catch(() => {});
+    }
+
+    const flow = (async () => {
+      this.msDesiredMode = initialMode;
+      this.msSwitchPending = false;
+      this.msCancelledByUser = false;
+      this.resetMicrosoftAuthState({
+        isOpen: true,
+        mode: initialMode,
+        isBusy: true,
+      });
+
+      let activeAttemptRevision = this.msAuthRevision;
+
+      const unlistenPkce = await listen<MicrosoftPkcePayload>(
+        'ms-auth-pkce',
+        (event) => {
+          if (
+            activeAttemptRevision !== this.msAuthRevision ||
+            this.msCancelledByUser ||
+            !state.microsoftAuth
+          )
+            return;
+          state.microsoftAuth.authUrl = event.payload.url;
+        },
+      );
+
+      const unlistenCode = await listen<Partial<DeviceCodePayload>>(
+        'ms-device-code',
+        (event) => {
+          if (
+            activeAttemptRevision !== this.msAuthRevision ||
+            this.msCancelledByUser ||
+            !state.microsoftAuth
+          )
+            return;
+          const payload = event.payload;
+          state.microsoftAuth.deviceCode = {
+            user_code: payload.user_code ?? '',
+            verification_uri: payload.verification_uri ?? '',
+            message: payload.message,
+          };
+        },
+      );
+
+      try {
+        if (this.msCancelledByUser) {
+          this.closeMicrosoftAuthModal();
+          throw new AuthCancelledError();
+        }
+
+        while (true) {
+          if (this.msCancelledByUser) {
+            this.closeMicrosoftAuthModal();
+            throw new AuthCancelledError();
+          }
+
+          const mode = this.msDesiredMode;
+          const revision = ++this.msAuthRevision;
+          activeAttemptRevision = revision;
+          this.msSwitchPending = false;
+
+          this.resetMicrosoftAuthState({
+            isOpen: true,
+            mode,
+            isBusy: true,
+          });
+
+          try {
+            const auth = await authService.loginMicrosoft(mode);
+            if (this.msCancelledByUser) {
+              this.closeMicrosoftAuthModal();
+              throw new AuthCancelledError();
+            }
+            this.closeMicrosoftAuthModal();
+            return auth;
+          } catch (error) {
+            if (error instanceof AuthCancelledError || this.msCancelledByUser) {
+              this.closeMicrosoftAuthModal();
+              throw new AuthCancelledError();
+            }
+            if (this.msSwitchPending) {
+              continue;
+            }
+            this.resetMicrosoftAuthState({
+              isOpen: true,
+              mode,
+              isBusy: false,
+              authUrl: state.microsoftAuth?.authUrl ?? null,
+              deviceCode: state.microsoftAuth?.deviceCode ?? null,
+              errorMessage: formatError(error),
+            });
+
+            const action = await new Promise<'retry' | 'switch' | 'close'>(
+              (resolve) => {
+                this.msErrorActionResolve = resolve;
+              },
+            );
+            this.msErrorActionResolve = null;
+            if (action === 'close') {
+              this.closeMicrosoftAuthModal();
+              throw new AuthCancelledError();
+            }
+          }
+        }
+      } finally {
+        this.msErrorActionResolve = null;
+        unlistenPkce();
+        unlistenCode();
+      }
+    })();
+
+    const wrapped = flow.finally(() => {
+      if (this.msLoginFlowPromise === wrapped) {
+        this.msLoginFlowPromise = null;
+      }
+    });
+    this.msLoginFlowPromise = wrapped;
+    return wrapped;
   }
 
   private async promptCrackPseudo(
@@ -498,10 +690,14 @@ export class LauncherController {
     const auth = await authService.getAuth();
     if (auth) {
       state.authCache = auth;
+      if (!state.allAccounts.some((account) => account.uuid === auth.uuid)) {
+        await this.syncAccountsCache(auth);
+      }
       return;
     }
 
-    state.authCache = await this.loginMicrosoftWithModal();
+    const freshAuth = await this.loginMicrosoftWithModal();
+    await this.syncAccountsCache(freshAuth);
   }
 
   private showNoticeDialog(dialog: NoticeDialogState): Promise<boolean> {
@@ -516,16 +712,22 @@ export class LauncherController {
   }
 
   private async handleLaunchError(error: unknown): Promise<void> {
+    if (error instanceof AuthCancelledError) {
+      return;
+    }
     const errorMessage = formatError(error);
     log.error(`Launch error: ${errorMessage}`);
 
-    if (errorMessage.includes('compte invalide a ete supprime')) {
+    if (this.isExpiredAccountError(errorMessage)) {
+      await this.syncAccountsCache(null);
       try {
         const refreshedAuth = await this.loginMicrosoftWithModal();
-        state.authCache = refreshedAuth;
-        state.allAccounts = await authService.getAllAccounts();
+        await this.syncAccountsCache(refreshedAuth);
         return;
       } catch (reconnectError) {
+        if (reconnectError instanceof AuthCancelledError) {
+          return;
+        }
         log.error('Microsoft reconnection failed', reconnectError);
         void this.showNoticeDialog({
           title: 'Reconnexion Microsoft échouée',
@@ -719,6 +921,8 @@ export class LauncherController {
     state.serverStatus = null;
     state.isSettingsOpen = false;
     state.isServerSelectOpen = false;
+    state.discordModalOpen = false;
+    state.discordLoginUrl = null;
   }
 
   private async restoreDiscord(): Promise<void> {
@@ -825,25 +1029,89 @@ export class LauncherController {
       state.discordBusy ||
       state.isSyncing ||
       this.launchPending ||
-      this.optionalModsSaving
+      this.optionalModsSaving ||
+      this.msLoginFlowPromise
     )
       return;
     log.info('handleDiscordLogin started');
+    const openModal = Boolean(
+      state.discordUser || state.discordSkipped || state.isSettingsOpen,
+    );
+    const revision = ++this.discordLoginRevision;
+    this.discordLoginCancelled = false;
     state.discordBusy = true;
     state.discordError = null;
+    state.discordLoginUrl = null;
+    if (openModal) {
+      state.discordModalOpen = true;
+    }
+
+    const unlistenUrl = await listen<DiscordAuthUrlPayload>(
+      'discord-auth-url',
+      (event) => {
+        if (
+          revision !== this.discordLoginRevision ||
+          this.discordLoginCancelled
+        )
+          return;
+        state.discordLoginUrl = event.payload.url;
+      },
+    );
+
     try {
+      if (this.discordLoginCancelled) {
+        state.discordError = null;
+        state.discordModalOpen = false;
+        return;
+      }
       const user = await authService.loginDiscord();
+      if (this.discordLoginCancelled) {
+        state.discordError = null;
+        state.discordModalOpen = false;
+        return;
+      }
       log.info(`Discord login succeeded: ${user.username}`);
       this.clearDiscordState();
       state.discordUser = user;
       await this.rememberDiscordChoice(false);
       await this.loadSessions();
     } catch (error) {
+      if (this.discordLoginCancelled) {
+        state.discordError = null;
+        state.discordModalOpen = false;
+        return;
+      }
       log.warn('handleDiscordLogin failed', error);
       state.discordError = formatError(error);
     } finally {
-      state.discordBusy = false;
+      unlistenUrl();
+      if (revision === this.discordLoginRevision) {
+        state.discordLoginUrl = null;
+        state.discordBusy = false;
+      }
     }
+  }
+
+  private async handleDiscordCancel(): Promise<void> {
+    this.discordLoginCancelled = true;
+    state.discordLoginUrl = null;
+    state.discordModalOpen = false;
+    state.discordError = null;
+    try {
+      await authService.cancelDiscordLogin?.();
+    } catch (error) {
+      log.warn('Failed to cancel Discord login', error);
+    }
+  }
+
+  private handleDiscordModalClose(): void {
+    if (state.discordBusy) {
+      void this.handleDiscordCancel();
+      return;
+    }
+    state.discordModalOpen = false;
+    state.discordLoginUrl = null;
+    state.discordError = null;
   }
 
   private async handleDiscordLogout(): Promise<void> {
@@ -859,7 +1127,6 @@ export class LauncherController {
     state.discordError = null;
     try {
       await authService.logoutDiscord();
-      this.clearDiscordState();
       await this.activatePublicAccess();
       log.info('handleDiscordLogout completed');
     } catch (error) {
@@ -965,17 +1232,32 @@ export class LauncherController {
   }
 
   private silentlyRefreshToken(): void {
+    const targetUuid = state.authCache?.uuid;
     authService
       .refreshActiveToken()
       .then((refreshed) => {
-        state.authCache = refreshed;
+        if (state.authCache?.uuid === targetUuid || !state.authCache) {
+          state.authCache = refreshed;
+        }
         state.allAccounts = state.allAccounts.map((a) =>
           a.uuid === refreshed.uuid ? refreshed : a,
         );
         log.info(`Token refreshed silently for ${refreshed.name}`);
       })
-      .catch((err) => {
+      .catch(async (err) => {
         log.debug('Silent refresh skipped', err);
+        const message = formatError(err);
+        if (this.isExpiredAccountError(message)) {
+          if (state.authCache?.uuid === targetUuid) {
+            await this.syncAccountsCache(null);
+          } else {
+            try {
+              state.allAccounts = await authService.getAllAccounts();
+            } catch {
+              // Ignore reload failures during startup cleanup.
+            }
+          }
+        }
       });
   }
 
@@ -1121,11 +1403,14 @@ export class LauncherController {
   }
 
   private async handleLoginAdd(): Promise<void> {
+    if (state.discordBusy) return;
     try {
       const auth = await this.loginMicrosoftWithModal();
-      state.authCache = auth;
-      state.allAccounts = await authService.getAllAccounts();
+      await this.syncAccountsCache(auth);
     } catch (error) {
+      if (error instanceof AuthCancelledError) {
+        return;
+      }
       log.error('Microsoft account login failed', error);
       void this.showNoticeDialog({
         title: 'Connexion Microsoft échouée',

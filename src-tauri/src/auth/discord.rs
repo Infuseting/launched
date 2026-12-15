@@ -1,25 +1,26 @@
-use base64::{
-    engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD},
-    Engine,
-};
+use crate::auth::loopback::{self, OAuthFlowCoordinator};
+use base64::{engine::general_purpose::STANDARD, Engine};
 use reqwest::{Client, StatusCode, Url};
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 use std::{
-    sync::atomic::{AtomicBool, Ordering},
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        OnceLock,
+    },
     time::Duration,
 };
 use tauri::{Emitter, Manager};
-use tokio::{
-    io::{AsyncReadExt, AsyncWriteExt},
-    net::TcpListener,
-};
 
 #[derive(Default)]
 pub struct DiscordState {
-    login: tokio::sync::Mutex<()>,
-    cancel: tokio::sync::Notify,
+    flow: OAuthFlowCoordinator,
     guest: AtomicBool,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DiscordAuthUrlPayload {
+    pub url: String,
 }
 
 fn guest_mode(app: &tauri::AppHandle) -> bool {
@@ -28,10 +29,9 @@ fn guest_mode(app: &tauri::AppHandle) -> bool {
 
 #[tauri::command]
 pub fn continue_without_discord(state: tauri::State<'_, DiscordState>) -> Result<(), String> {
-    let _guard = state
-        .login
-        .try_lock()
-        .map_err(|_| "Annulez la connexion Discord avant de continuer.")?;
+    if state.flow.is_active() {
+        return Err("Annulez la connexion Discord avant de continuer.".into());
+    }
     state.guest.store(true, Ordering::SeqCst);
     Ok(())
 }
@@ -73,13 +73,19 @@ fn parse_site_url(configured: &str) -> Result<Url, String> {
     Ok(url)
 }
 
-fn client() -> Result<Client, String> {
-    Client::builder()
+fn client() -> Result<&'static Client, String> {
+    static CLIENT: OnceLock<Client> = OnceLock::new();
+    if let Some(cached) = CLIENT.get() {
+        return Ok(cached);
+    }
+    let built = Client::builder()
         .redirect(reqwest::redirect::Policy::none())
         .connect_timeout(Duration::from_secs(15))
         .read_timeout(Duration::from_secs(30))
         .build()
-        .map_err(|e| e.to_string())
+        .map_err(|e| e.to_string())?;
+    let _ = CLIENT.set(built);
+    Ok(CLIENT.get().expect("OnceLock initialized"))
 }
 
 fn path(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
@@ -193,34 +199,20 @@ pub async fn get_discord_auth(app_handle: tauri::AppHandle) -> Result<Option<Dis
     }
 }
 
-fn random_secret() -> String {
-    // UUID v4 draws from the OS CSPRNG; two UUIDs provide more than 240 random bits.
-    URL_SAFE_NO_PAD.encode(
-        [
-            uuid::Uuid::new_v4().as_bytes().as_slice(),
-            uuid::Uuid::new_v4().as_bytes().as_slice(),
-        ]
-        .concat(),
-    )
-}
-
 #[tauri::command]
 pub async fn login_discord(
     app_handle: tauri::AppHandle,
     state: tauri::State<'_, DiscordState>,
 ) -> Result<DiscordUser, String> {
     log::info!("login_discord started");
-    let _guard = state.login.try_lock().map_err(|_| {
-        log::warn!("login_discord rejected: another Discord login is already in progress");
-        "Une connexion Discord est déjà en cours."
-    })?;
-    let result = tokio::select! {
-        result = login(&app_handle) => result,
-        _ = state.cancel.notified() => {
-            log::info!("login_discord cancelled by user");
-            Err("Connexion annulée.".into())
-        }
-    };
+    let result = state
+        .flow
+        .run(
+            &app_handle,
+            "Une connexion Discord est déjà en cours.",
+            || login(&app_handle),
+        )
+        .await;
     match &result {
         Ok(user) => log::info!(
             "login_discord succeeded for user '{}' ({})",
@@ -229,52 +221,53 @@ pub async fn login_discord(
         ),
         Err(e) => log::warn!("login_discord ended with error: {}", e),
     }
-    focus_launcher(&app_handle);
     result
 }
 
 #[tauri::command]
 pub fn cancel_discord_login(state: tauri::State<'_, DiscordState>) {
     log::info!("cancel_discord_login requested");
-    state.cancel.notify_waiters();
+    state.flow.cancel_active();
 }
 
 async fn login(app: &tauri::AppHandle) -> Result<DiscordUser, String> {
     let site = site_url()?;
     ensure_login_ready(&site).await?;
-    let listener = TcpListener::bind("127.0.0.1:0")
-        .await
-        .map_err(|e| e.to_string())?;
-    let redirect = format!(
-        "http://127.0.0.1:{}/callback",
-        listener.local_addr().map_err(|e| e.to_string())?.port()
-    );
-    let verifier = random_secret();
-    let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()));
-    let expected_state = random_secret();
-    let mut url = site
-        .join("api/auth/discord/login")
-        .map_err(|e| e.to_string())?;
-    url.query_pairs_mut()
-        .append_pair("launcher_redirect", &redirect)
-        .append_pair("code_challenge", &challenge)
-        .append_pair("launcher_state", &expected_state);
-    open::that(url.as_str()).map_err(|e| format!("Impossible d’ouvrir le navigateur : {}", e))?;
-
-    let result = tokio::time::timeout(
-        Duration::from_secs(600),
-        receive_callback(&listener, &expected_state),
+    let flow = loopback::run_pkce_loopback(
+        "Discord",
+        "/callback",
+        "La connexion a expiré. Réessayez.",
+        |redirect_uri, challenge, expected_state| {
+            let mut url = site
+                .join("api/auth/discord/login")
+                .map_err(|e| e.to_string())?;
+            url.query_pairs_mut()
+                .append_pair("launcher_redirect", redirect_uri)
+                .append_pair("code_challenge", challenge)
+                .append_pair("launcher_state", expected_state);
+            Ok(url)
+        },
+        |url| {
+            if let Err(error) = app.emit(
+                "discord-auth-url",
+                DiscordAuthUrlPayload {
+                    url: url.to_string(),
+                },
+            ) {
+                log::warn!("Failed to emit discord-auth-url event: {}", error);
+            }
+            Ok(())
+        },
+        |error, _| authentication_error(error).into(),
     )
-    .await;
-    focus_launcher(app);
-    let code = result.map_err(|_| "La connexion a expiré. Réessayez.")??;
+    .await?;
 
     let response = client()?
         .post(
             site.join("api/auth/launcher/token")
                 .map_err(|e| e.to_string())?,
         )
-        .json(&serde_json::json!({ "code": code, "verifier": verifier }))
+        .json(&serde_json::json!({ "code": flow.code, "verifier": flow.verifier }))
         .send()
         .await
         .map_err(|_| {
@@ -297,13 +290,6 @@ async fn login(app: &tauri::AppHandle) -> Result<DiscordUser, String> {
         .guest
         .store(false, Ordering::SeqCst);
     Ok(credentials.user)
-}
-
-fn focus_launcher(app: &tauri::AppHandle) {
-    if let Some(window) = app.get_webview_window("main") {
-        let _ = window.unminimize();
-        let _ = window.set_focus();
-    }
 }
 
 async fn ensure_login_ready(site: &Url) -> Result<(), String> {
@@ -345,86 +331,6 @@ fn authentication_error(code: &str) -> &'static str {
         }
         "server_error" => "Le site n’a pas pu terminer la connexion. Réessayez dans un instant.",
         _ => "La connexion Discord a échoué. Réessayez.",
-    }
-}
-
-fn callback_result(callback: &Url, expected_state: &str) -> Option<Result<String, String>> {
-    let params: std::collections::HashMap<_, _> = callback.query_pairs().into_owned().collect();
-    if callback.path() != "/callback"
-        || params.get("state").map(String::as_str) != Some(expected_state)
-    {
-        return None;
-    }
-    Some(if let Some(error) = params.get("error") {
-        Err(authentication_error(error).into())
-    } else {
-        params
-            .get("code")
-            .filter(|code| !code.is_empty())
-            .cloned()
-            .ok_or_else(|| authentication_error("missing_code").into())
-    })
-}
-
-fn callback_response() -> String {
-    // Never reflect the authorization code, state or provider error in the page.
-    let script = r#"try { history.replaceState(null, '', '/callback'); } catch {} window.close();"#;
-    let script_hash = STANDARD.encode(Sha256::digest(script.as_bytes()));
-    let body = format!(
-        r#"<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Launched</title><script>{script}</script><style>html{{color-scheme:dark}}body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0a0a;color:#a3a3a3;font:14px system-ui}}main{{text-align:center;padding:24px}}p{{margin:8px 0}}strong{{color:#fff;font-weight:600}}</style></head><body><main><p><strong>Retour dans Launched</strong></p><p>Vous pouvez fermer cet onglet.</p></main></body></html>"#
-    );
-    format!("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nContent-Security-Policy: default-src 'none'; script-src 'sha256-{}'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}", script_hash, body.len(), body)
-}
-
-async fn receive_callback(listener: &TcpListener, expected_state: &str) -> Result<String, String> {
-    loop {
-        let (mut stream, _) = listener.accept().await.map_err(|e| e.to_string())?;
-        let mut bytes = vec![0u8; 8192];
-        let count = match tokio::time::timeout(Duration::from_secs(3), async {
-            let mut count = 0;
-            while count < bytes.len() {
-                let read = stream.read(&mut bytes[count..]).await?;
-                if read == 0 {
-                    break;
-                }
-                count += read;
-                if bytes[..count].windows(4).any(|part| part == b"\r\n\r\n") {
-                    break;
-                }
-            }
-            Ok::<usize, std::io::Error>(count)
-        })
-        .await
-        {
-            Ok(Ok(count)) => count,
-            _ => continue,
-        };
-        let request = String::from_utf8_lossy(&bytes[..count]);
-        let target = request
-            .lines()
-            .next()
-            .and_then(|line| line.strip_prefix("GET "))
-            .and_then(|line| line.split_whitespace().next());
-        let callback =
-            target.and_then(|target| Url::parse(&format!("http://127.0.0.1{}", target)).ok());
-        let Some(callback) = callback else { continue };
-        let Some(result) = callback_result(&callback, expected_state) else {
-            let _ = stream
-                .write_all(
-                    b"HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
-                )
-                .await;
-            continue;
-        };
-        // Browser closure is best-effort; a blocked close or disconnected
-        // browser must never prevent the result from reaching the launcher.
-        let reply = callback_response();
-        let _ = tokio::time::timeout(Duration::from_secs(2), async {
-            stream.write_all(reply.as_bytes()).await?;
-            stream.shutdown().await
-        })
-        .await;
-        return result;
     }
 }
 
@@ -509,99 +415,19 @@ mod tests {
     }
 
     #[test]
-    fn callback_errors_are_safe_and_specific_to_the_failure() {
-        let callback =
-            |query: &str| Url::parse(&format!("http://127.0.0.1/callback?{}", query)).unwrap();
+    fn authentication_error_maps_known_and_unknown_codes_safely() {
         assert_eq!(
-            callback_result(&callback("state=wrong&error=server_error"), "expected"),
-            None
+            authentication_error("access_denied"),
+            "Vous avez annulé l’autorisation Discord."
         );
         assert_eq!(
-            callback_result(
-                &callback("state=expected&code=authorization-secret"),
-                "expected"
-            ),
-            Some(Ok("authorization-secret".into()))
+            authentication_error("server_error"),
+            "Le site n’a pas pu terminer la connexion. Réessayez dans un instant."
         );
         assert_eq!(
-            callback_result(&callback("state=expected&error=access_denied"), "expected"),
-            Some(Err(authentication_error("access_denied").into()))
+            authentication_error("<script>secret</script>"),
+            "La connexion Discord a échoué. Réessayez."
         );
-        assert_eq!(
-            callback_result(&callback("state=expected&error=server_error"), "expected"),
-            Some(Err(authentication_error("server_error").into()))
-        );
-        assert_eq!(
-            callback_result(
-                &callback("state=expected&error=%3Cscript%3Esecret%3C/script%3E"),
-                "expected"
-            ),
-            Some(Err(authentication_error("unknown").into()))
-        );
-    }
-
-    #[test]
-    fn callback_page_has_no_credentials_and_permits_only_its_close_script() {
-        let response = callback_response();
-        let (headers, body) = response.split_once("\r\n\r\n").unwrap();
-        let script = body
-            .split_once("<script>")
-            .unwrap()
-            .1
-            .split_once("</script>")
-            .unwrap()
-            .0;
-        let expected_hash = STANDARD.encode(Sha256::digest(script.as_bytes()));
-        assert!(headers.contains(&format!("script-src 'sha256-{}'", expected_hash)));
-        assert!(headers.contains(&format!("Content-Length: {}\r\n", body.len())));
-        assert!(headers.contains("Cache-Control: no-store"));
-        assert!(headers.contains("Referrer-Policy: no-referrer"));
-        assert!(script.contains("window.close()"));
-        assert!(script.contains("history.replaceState"));
-        assert!(!body.contains("authorization-secret"));
-        assert!(!body.contains("error="));
-    }
-
-    #[tokio::test]
-    async fn loopback_callback_sends_the_close_page_for_both_success_and_error() {
-        for query in ["code=authorization-secret", "error=server_error"] {
-            let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-            let origin = format!("http://{}", listener.local_addr().unwrap());
-            let pending =
-                tokio::spawn(async move { receive_callback(&listener, "expected").await });
-            let http = Client::builder()
-                .timeout(Duration::from_secs(5))
-                .build()
-                .unwrap();
-            let invalid = http
-                .get(format!("{}/callback?state=wrong&{}", origin, query))
-                .send()
-                .await
-                .unwrap();
-            assert_eq!(invalid.status(), StatusCode::BAD_REQUEST);
-            let valid = http
-                .get(format!("{}/callback?state=expected&{}", origin, query))
-                .send()
-                .await
-                .unwrap();
-            assert_eq!(valid.status(), StatusCode::OK);
-            assert_eq!(
-                valid.headers().get("content-type").unwrap(),
-                "text/html; charset=utf-8"
-            );
-            let body = valid.text().await.unwrap();
-            assert!(body.contains("window.close()"));
-            assert!(!body.contains("authorization-secret"));
-            let result = tokio::time::timeout(Duration::from_secs(5), pending)
-                .await
-                .unwrap()
-                .unwrap();
-            if query.starts_with("code=") {
-                assert_eq!(result.unwrap(), "authorization-secret");
-            } else {
-                assert_eq!(result.unwrap_err(), authentication_error("server_error"));
-            }
-        }
     }
 
     #[test]

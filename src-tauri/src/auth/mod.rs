@@ -1,6 +1,8 @@
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 
+pub mod discord;
+mod loopback;
 pub mod microsoft;
 pub mod secrets;
 mod secure_storage;
@@ -24,4 +26,3 @@ pub trait AuthStrategy {
      */
     async fn authenticate(&self, window: &tauri::Window) -> Result<AuthResponse, String>;
 }
-pub mod discord;

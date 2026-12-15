@@ -10,10 +10,30 @@ export interface DiscordUser {
   avatar: string | null;
 }
 
+export type MicrosoftAuthMode = 'pkce' | 'device_code';
+
+export interface MicrosoftPkcePayload {
+  url: string;
+}
+
+export interface DiscordAuthUrlPayload {
+  url: string;
+}
+
 export interface DeviceCodePayload {
   user_code: string;
   verification_uri: string;
   message?: string;
+}
+
+export interface MicrosoftAuthUiState {
+  isOpen: boolean;
+  mode: MicrosoftAuthMode;
+  isBusy: boolean;
+  isSwitchingMode: boolean;
+  authUrl: string | null;
+  deviceCode: DeviceCodePayload | null;
+  errorMessage: string | null;
 }
 
 export interface SyncProgress {
@@ -134,6 +154,8 @@ export interface LauncherStateModel {
   discordSkipped: boolean;
   discordChecking: boolean;
   discordBusy: boolean;
+  discordLoginUrl: string | null;
+  discordModalOpen: boolean;
   discordError: string | null;
   sessionsLoading: boolean;
   sessionsError: string | null;
@@ -143,9 +165,7 @@ export interface LauncherStateModel {
   currentSettings: AppSettings;
   authCache: AuthResponse | null;
   allAccounts: AuthResponse[];
-  deviceCodeModalOpen: boolean;
-  deviceCodePayload: DeviceCodePayload | null;
-  deviceCodeError: string | null;
+  microsoftAuth: MicrosoftAuthUiState;
   isSettingsOpen: boolean;
   isServerSelectOpen: boolean;
   activeSettingsTab: SettingsTabId;
@@ -187,6 +207,7 @@ export interface AppHandlers {
   handleContinueWithoutDiscord: () => Promise<void>;
   handleDiscordLogout: () => Promise<void>;
   handleDiscordCancel: () => Promise<void>;
+  handleDiscordModalClose: () => void;
   handleDiscordRestore: () => Promise<void>;
   handleRefreshSessions: () => Promise<void>;
   handleDismissSessionLink: () => void;
@@ -202,7 +223,9 @@ export interface AppHandlers {
   handleTabChange: (tabId: SettingsTabId) => void;
   handleSettingsToggle: (show: boolean) => void;
   handleServerSelectToggle: (show: boolean) => void;
-  handleDeviceCodeModalToggle: (show: boolean) => void;
+  handleMicrosoftAuthClose: () => void;
+  handleMicrosoftAuthSwitchMode: (mode: MicrosoftAuthMode) => Promise<void>;
+  handleMicrosoftAuthRetry: () => Promise<void>;
   handleSessionSelect: (index: number) => Promise<void>;
   handleDeleteSession: (session: Session) => Promise<void>;
   handleCrackModalResolve: (pseudo: string | null) => void;

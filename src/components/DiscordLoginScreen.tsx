@@ -1,6 +1,7 @@
 import { LoaderCircle } from 'lucide-react';
 import type { AppHandlers, LauncherStateModel } from '../types';
 import DiscordIcon from './DiscordIcon';
+import OAuthUrlActions from './OAuthUrlActions';
 import SeasonalLogo from './SeasonalLogo';
 
 export default function DiscordLoginScreen({
@@ -60,20 +61,32 @@ export default function DiscordLoginScreen({
           Continuer avec Discord
         </button>
 
-        <div className="mt-2 flex h-10 items-center justify-center">
+        <div className="mt-2 flex flex-col items-center justify-center gap-2">
           {state.discordBusy ? (
-            <button
-              type="button"
-              onClick={() => void handlers.handleDiscordCancel()}
-              className="min-h-10 rounded-lg px-4 text-xs text-white/65 hover:text-white focus-visible:outline-2 focus-visible:outline-indigo-300"
-            >
-              Annuler
-            </button>
+            <>
+              <div className="w-full pt-1">
+                <OAuthUrlActions
+                  url={state.discordLoginUrl}
+                  isBusy={false}
+                  showOpenButton={false}
+                  copyLabel="Copier le lien de connexion"
+                  copiedLabel="Lien copié"
+                  compact
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => void handlers.handleDiscordCancel()}
+                className="min-h-10 rounded-lg px-4 text-xs text-white/65 hover:text-white focus-visible:outline-2 focus-visible:outline-indigo-300 cursor-pointer"
+              >
+                Annuler
+              </button>
+            </>
           ) : (
             <button
               type="button"
               onClick={() => void handlers.handleContinueWithoutDiscord()}
-              className="min-h-10 rounded-lg px-4 text-xs text-white/65 hover:text-white focus-visible:outline-2 focus-visible:outline-indigo-300"
+              className="min-h-10 rounded-lg px-4 text-xs text-white/65 hover:text-white focus-visible:outline-2 focus-visible:outline-indigo-300 cursor-pointer"
             >
               Continuer sans se connecter
             </button>

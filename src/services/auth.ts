@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
-import type { AuthResponse, DiscordUser } from '../types';
+import type { AuthResponse, DiscordUser, MicrosoftAuthMode } from '../types';
 
 export const getDiscordAuth = () =>
   invoke<DiscordUser | null>('get_discord_auth');
@@ -13,8 +13,14 @@ export async function getAuth(): Promise<AuthResponse | null> {
   return await invoke<AuthResponse | null>('get_auth');
 }
 
-export async function loginMicrosoft(): Promise<AuthResponse> {
-  return await invoke<AuthResponse>('login_microsoft');
+export async function loginMicrosoft(
+  mode: MicrosoftAuthMode = 'pkce',
+): Promise<AuthResponse> {
+  return await invoke<AuthResponse>('login_microsoft', { mode });
+}
+
+export async function cancelMicrosoftLogin(): Promise<void> {
+  await invoke('cancel_microsoft_login');
 }
 
 export async function getAllAccounts(): Promise<AuthResponse[]> {

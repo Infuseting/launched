@@ -64,6 +64,7 @@ flowchart LR
 ## Local Development & Verification
 
 ### Prerequisites
+
 - **Node.js** + **npm**
 - **Rust toolchain** (`1.77.2+`, with `rustfmt` and `clippy`)
 - **Java 21** (for launch smoke tests)

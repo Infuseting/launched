@@ -1,6 +1,7 @@
-use crate::auth::microsoft::MicrosoftAuth;
+use crate::auth::microsoft::models::MicrosoftAuthMode;
+use crate::auth::microsoft::{MicrosoftAuth, MicrosoftAuthState};
 use crate::auth::secrets::SecretManager;
-use crate::auth::{AuthResponse, AuthStrategy};
+use crate::auth::AuthResponse;
 use crate::core::settings::SettingsManager;
 
 #[tauri::command]
@@ -37,14 +38,25 @@ pub async fn remove_account(app_handle: tauri::AppHandle, uuid: String) -> Resul
     SecretManager::remove_account(&app_handle, &uuid)
 }
 
+fn clear_invalid_account(app_handle: &tauri::AppHandle, invalid_uuid: &str) {
+    let _ = SecretManager::remove_account(app_handle, invalid_uuid);
+    let mut settings = SettingsManager::load(app_handle);
+    if settings.active_account_uuid.as_deref() == Some(invalid_uuid) {
+        settings.active_account_uuid = None;
+        let _ = SettingsManager::save(app_handle, &settings);
+    }
+}
+
 /// Returns the active account with a validated (silently refreshed if expired) Minecraft token.
 pub(crate) async fn get_valid_active_account(
     app_handle: &tauri::AppHandle,
 ) -> Result<AuthResponse, String> {
-    let mut settings = SettingsManager::load(app_handle);
-    let auth =
-        SecretManager::get_active_account(app_handle, settings.active_account_uuid.as_deref())?
-            .ok_or_else(|| "Not authenticated. Please login first.".to_string())?;
+    let initial_settings = SettingsManager::load(app_handle);
+    let auth = SecretManager::get_active_account(
+        app_handle,
+        initial_settings.active_account_uuid.as_deref(),
+    )?
+    .ok_or_else(|| "Not authenticated. Please login first.".to_string())?;
 
     if MicrosoftAuth::is_mc_token_valid(&auth.access_token).await {
         return Ok(auth);
@@ -63,18 +75,22 @@ pub(crate) async fn get_valid_active_account(
                     refreshed.name
                 );
                 SecretManager::add_account(app_handle, refreshed.clone())?;
-                settings.active_account_uuid = Some(refreshed.uuid.clone());
-                let _ = SettingsManager::save(app_handle, &settings);
+                let mut latest_settings = SettingsManager::load(app_handle);
+                if latest_settings.active_account_uuid.is_none()
+                    || latest_settings.active_account_uuid.as_deref() == Some(auth.uuid.as_str())
+                {
+                    latest_settings.active_account_uuid = Some(refreshed.uuid.clone());
+                    let _ = SettingsManager::save(app_handle, &latest_settings);
+                }
                 return Ok(refreshed);
             }
             Err(e) => {
                 log::warn!("Failed to refresh Minecraft auth: {}", e);
-                if e.contains("invalid_grant") || e.contains("invalid_request") {
-                    let _ = SecretManager::remove_account(app_handle, &auth.uuid);
-                    if settings.active_account_uuid.as_deref() == Some(auth.uuid.as_str()) {
-                        settings.active_account_uuid = None;
-                        let _ = SettingsManager::save(app_handle, &settings);
-                    }
+                if e.contains("invalid_grant")
+                    || e.contains("invalid_request")
+                    || e.contains("unauthorized_client")
+                {
+                    clear_invalid_account(app_handle, &auth.uuid);
                     return Err(
                         "Session Minecraft expirée. Le compte a été supprimé, merci de vous reconnecter avec Microsoft."
                             .to_string(),
@@ -88,11 +104,7 @@ pub(crate) async fn get_valid_active_account(
         }
     }
 
-    let _ = SecretManager::remove_account(app_handle, &auth.uuid);
-    if settings.active_account_uuid.as_deref() == Some(auth.uuid.as_str()) {
-        settings.active_account_uuid = None;
-        let _ = SettingsManager::save(app_handle, &settings);
-    }
+    clear_invalid_account(app_handle, &auth.uuid);
     Err(
         "Session Minecraft expirée. Le compte invalide a été supprimé, merci de vous reconnecter avec Microsoft."
             .to_string(),
@@ -103,13 +115,18 @@ pub(crate) async fn get_valid_active_account(
 pub async fn login_microsoft(
     window: tauri::Window,
     app_handle: tauri::AppHandle,
+    state: tauri::State<'_, MicrosoftAuthState>,
+    mode: Option<MicrosoftAuthMode>,
 ) -> Result<AuthResponse, String> {
-    log::info!("login_microsoft started");
-    let auth_strategy = MicrosoftAuth;
-    let response = auth_strategy.authenticate(&window).await.map_err(|e| {
-        log::error!("login_microsoft failed: {}", e);
-        e
-    })?;
+    let selected_mode = mode.unwrap_or_default();
+    log::info!("login_microsoft started (mode={:?})", selected_mode);
+    let response = MicrosoftAuth
+        .authenticate_with_mode(&app_handle, &window, &state, selected_mode)
+        .await
+        .map_err(|e| {
+            log::error!("login_microsoft failed: {}", e);
+            e
+        })?;
 
     SecretManager::add_account(&app_handle, response.clone()).map_err(|e| {
         log::error!(
@@ -130,6 +147,12 @@ pub async fn login_microsoft(
         response.uuid
     );
     Ok(response)
+}
+
+#[tauri::command]
+pub fn cancel_microsoft_login(state: tauri::State<'_, MicrosoftAuthState>) {
+    log::info!("cancel_microsoft_login requested");
+    state.cancel_active();
 }
 
 #[tauri::command]

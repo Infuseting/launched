@@ -10,6 +10,7 @@ interface AccountsTabProps {
     | 'authCache'
     | 'discordUser'
     | 'discordBusy'
+    | 'discordModalOpen'
     | 'discordError'
     | 'isSyncing'
   >;
@@ -119,7 +120,7 @@ export default function AccountsTab({ state, handlers }: AccountsTabProps) {
                 : 'Se connecter'}
           </button>
         </div>
-        {state.discordError && (
+        {state.discordError && !state.discordModalOpen && (
           <p role="alert" className="px-1 text-sm text-red-300">
             {state.discordError}
           </p>

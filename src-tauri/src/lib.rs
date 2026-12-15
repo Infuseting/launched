@@ -7,6 +7,7 @@ use crate::auth::discord::{
     cancel_discord_login, continue_without_discord, fetch_session_image, get_discord_auth,
     login_discord, logout_discord,
 };
+use crate::auth::microsoft::MicrosoftAuthState;
 use crate::commands::*;
 use crate::core::discord_presence::{self, LauncherPresenceState};
 use crate::state::{AppState, DeepLinkState};
@@ -40,6 +41,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(AppState::default())
         .manage(crate::auth::discord::DiscordState::default())
+        .manage(MicrosoftAuthState::default())
         .manage(LauncherPresenceState::default())
         .manage(DeepLinkState::default())
         .invoke_handler(tauri::generate_handler![
@@ -62,6 +64,7 @@ pub fn run() {
             fetch_session_image,
             // Microsoft Auth
             login_microsoft,
+            cancel_microsoft_login,
             get_auth,
             logout,
             get_all_accounts,
