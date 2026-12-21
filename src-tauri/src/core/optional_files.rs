@@ -27,11 +27,12 @@ pub struct OptionalFilesManager;
 
 pub(crate) const MANAGED_FILES_NAME: &str = ".launched-optional-files.json";
 pub(crate) const CONFLICTS_DIR_NAME: &str = ".launched-sync-conflicts";
+pub(crate) const SYNC_CACHE_NAME: &str = ".launched-sync-cache.json";
 
 pub(crate) fn is_launcher_metadata(path: &str) -> bool {
     let normalized = path.replace('\\', "/").to_lowercase();
     let first = normalized.split('/').next().unwrap_or("");
-    first == MANAGED_FILES_NAME || first == CONFLICTS_DIR_NAME
+    first == MANAGED_FILES_NAME || first == CONFLICTS_DIR_NAME || first == SYNC_CACHE_NAME
 }
 
 impl OptionalFilesManager {

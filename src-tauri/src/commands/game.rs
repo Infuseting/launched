@@ -76,28 +76,44 @@ pub async fn sync_session(
     prefs.last_session_name = Some(session.name.clone());
     save_prefs(&app_handle, &prefs);
 
-    // 1. Ensure Minecraft and Mod Loader are installed
+    // 1. Ensure Minecraft/Mod Loader are installed and fetch sync manifest in parallel
     let sync_started = std::time::Instant::now();
-    log::info!("Installing Minecraft/modloader for '{}'", session.name);
-    if let Err(e) = install_service.install_for_session(&window, &session).await {
-        log::error!("Install failed for '{}': {}", session.name, e);
-        track_telemetry(
-            &app_handle,
-            TelemetryEvent::SyncResult {
-                success: false,
-                duration_bucket: sync_duration_bucket(sync_started.elapsed().as_millis()),
-                bytes_bucket: "0",
-            },
-        );
-        track_telemetry(
-            &app_handle,
-            TelemetryEvent::LauncherError {
-                category: categorize_error(&e),
-            },
-        );
-        return Err(e);
-    }
-    log::info!("Install step completed for '{}'", session.name);
+    log::info!(
+        "Installing Minecraft/modloader and fetching manifest for '{}'",
+        session.name
+    );
+    let (_, manifest) = match tokio::try_join!(
+        install_service.install_for_session(&window, &session),
+        sync_service.fetch_manifest(&app_handle, &session.sync_url),
+    ) {
+        Ok(res) => res,
+        Err(e) => {
+            log::error!(
+                "Install or manifest fetch failed for '{}': {}",
+                session.name,
+                e
+            );
+            track_telemetry(
+                &app_handle,
+                TelemetryEvent::SyncResult {
+                    success: false,
+                    duration_bucket: sync_duration_bucket(sync_started.elapsed().as_millis()),
+                    bytes_bucket: "0",
+                },
+            );
+            track_telemetry(
+                &app_handle,
+                TelemetryEvent::LauncherError {
+                    category: categorize_error(&e),
+                },
+            );
+            return Err(e);
+        }
+    };
+    log::info!(
+        "Install step & manifest fetch completed for '{}'",
+        session.name
+    );
 
     // 2. Sync session-specific files
     std::fs::create_dir_all(&session_dir).map_err(|e| {
@@ -124,13 +140,13 @@ pub async fn sync_session(
         enabled_optional.map(|f| f.len()).unwrap_or(0)
     );
     let res = sync_service
-        .sync_with_bytes(
-            &app_handle,
+        .sync_with_manifest_and_bytes(
             &window,
             &session_dir,
             &session.sync_url,
             &session.sync_dir,
             enabled_optional,
+            manifest,
         )
         .await;
     let duration_bucket = sync_duration_bucket(sync_started.elapsed().as_millis());

@@ -1,5 +1,5 @@
 use crate::core::optional_files::CONFLICTS_DIR_NAME;
-use crate::core::sync::{local_path, SyncFile};
+use crate::core::sync::{local_path, local_path_with_cache, SyncFile};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
@@ -40,9 +40,16 @@ impl SyncConflicts {
         }
         let mut required: Vec<_> = required.into_iter().collect();
         required.sort_by_key(|(path, _)| path.matches('/').count());
+        let mut verified_ancestors = HashSet::new();
         for (relative, directory) in required {
             if let Err(error) = transaction
-                .stage(&relative, directory, sync_dirs, managed)
+                .stage(
+                    &relative,
+                    directory,
+                    sync_dirs,
+                    managed,
+                    &mut verified_ancestors,
+                )
                 .await
             {
                 return match transaction.rollback().await {
@@ -60,9 +67,10 @@ impl SyncConflicts {
         directory: bool,
         sync_dirs: &[&str],
         managed: &HashSet<String>,
+        verified_ancestors: &mut HashSet<PathBuf>,
     ) -> Result<(), String> {
-        let source = local_path(&self.base, relative).await?;
-        let metadata = match tokio::fs::symlink_metadata(&source).await {
+        let source = local_path_with_cache(&self.base, relative, verified_ancestors).await?;
+        let metadata = match std::fs::symlink_metadata(&source) {
             Ok(metadata) => metadata,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
             Err(e) => return Err(e.to_string()),

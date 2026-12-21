@@ -194,6 +194,25 @@ impl AssetManager {
             )
         })?;
 
+        let verified_marker = index_dir.join(format!("{}.verified", asset_index_ref.id));
+        let marker_value = format!(
+            "{}:{}",
+            asset_index_ref.sha1.as_deref().unwrap_or(""),
+            manifest.objects.len()
+        );
+        if !manifest.objects.is_empty() {
+            if let Ok(saved) = fs::read_to_string(&verified_marker).await {
+                if saved.trim() == marker_value {
+                    log::info!(
+                        "Assets for index {} already verified ({} objects), skipping check",
+                        asset_index_ref.id,
+                        manifest.objects.len()
+                    );
+                    return Ok(());
+                }
+            }
+        }
+
         // 4. Prepare asset download tasks
         let mut tasks = Vec::with_capacity(manifest.objects.len());
 
@@ -219,12 +238,17 @@ impl AssetManager {
 
         if !tasks.is_empty() {
             log::info!("Checking and downloading {} asset objects...", tasks.len());
-            if let Err(e) = self
+            match self
                 .engine
                 .download_all(window, tasks, "Downloading Game Assets")
                 .await
             {
-                log::warn!("Non-fatal: Some asset objects failed to download: {}", e);
+                Ok(_) => {
+                    let _ = fs::write(&verified_marker, &marker_value).await;
+                }
+                Err(e) => {
+                    log::warn!("Non-fatal: Some asset objects failed to download: {}", e);
+                }
             }
         }
 
